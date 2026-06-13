@@ -1,0 +1,3370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>植物学期末速通智能系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <style>
+    :root {
+      --red-50: #fef2f2; --red-100: #fee2e2; --red-500: #ef4444; --red-600: #dc2626;
+      --green-50: #f0fdf4; --green-100: #dcfce7; --green-500: #22c55e; --green-600: #16a34a; --green-700: #15803d;
+      --yellow-50: #fefce8; --yellow-100: #fef9c3; --yellow-500: #eab308;
+      --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-500: #3b82f6; --blue-600: #2563eb;
+      --purple-50: #faf5ff; --purple-100: #f3e8ff; --purple-500: #a855f7;
+      --gray-50: #f9fafb; --gray-100: #f3f4f6; --gray-200: #e5e7eb; --gray-300: #d1d5db;
+      --gray-500: #6b7280; --gray-600: #4b5563; --gray-700: #374151; --gray-800: #1f2937; --gray-900: #111827;
+      --radius: 12px; --radius-sm: 8px; --shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', system-ui, sans-serif;
+      background: var(--gray-50); color: var(--gray-800);
+      line-height: 1.6; min-height: 100vh;
+    }
+
+    h1,h2,h3,h4 { font-family: 'Noto Serif SC', serif; font-weight: 700; line-height: 1.3; }
+
+    /* Navigation */
+    .nav {
+      background: linear-gradient(135deg, var(--green-600), var(--green-700));
+      padding: 16px 32px; color: white; position: sticky; top: 0; z-index: 100;
+      box-shadow: var(--shadow);
+    }
+    .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .nav-brand { display: flex; align-items: center; gap: 12px; }
+    .nav-brand svg { width: 32px; height: 32px; }
+    .nav-brand h1 { font-size: 20px; }
+    .nav-links { display: flex; gap: 8px; }
+    .nav-link {
+      padding: 8px 16px; border-radius: var(--radius-sm); cursor: pointer;
+      font-size: 14px; font-weight: 500; transition: all 0.2s;
+      border: 2px solid transparent;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.1); }
+    .nav-link.active { background: white; color: var(--green-700); font-weight: 600; }
+
+    /* Main Container */
+    .container { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+
+    /* Dashboard Cards */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 24px; margin-bottom: 32px; }
+
+    .stat-card {
+      background: white; border-radius: var(--radius); padding: 24px;
+      box-shadow: var(--shadow); border-left: 4px solid;
+    }
+    .stat-card.red { border-left-color: var(--red-500); }
+    .stat-card.green { border-left-color: var(--green-500); }
+    .stat-card.blue { border-left-color: var(--blue-500); }
+    .stat-card.yellow { border-left-color: var(--yellow-500); }
+    .stat-card.purple { border-left-color: var(--purple-500); }
+    .stat-card h3 { font-size: 14px; color: var(--gray-500); margin-bottom: 8px; }
+    .stat-card .value { font-size: 32px; font-weight: 700; color: var(--gray-800); }
+    .stat-card .sub { font-size: 13px; color: var(--gray-500); margin-top: 8px; }
+
+    /* Exam Pattern Section */
+    .section { background: white; border-radius: var(--radius); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow); }
+    .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .section-title { font-size: 18px; display: flex; align-items: center; gap: 12px; }
+    .badge {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 20px;
+      font-size: 12px; font-weight: 600;
+    }
+    .badge-red { background: var(--red-50); color: var(--red-600); }
+    .badge-green { background: var(--green-50); color: var(--green-600); }
+    .badge-blue { background: var(--blue-50); color: var(--blue-600); }
+
+    /* Question Cards */
+    .question-card {
+      background: var(--gray-50); border-radius: var(--radius-sm); padding: 20px;
+      margin-bottom: 16px; border: 2px solid var(--gray-200); transition: all 0.2s;
+    }
+    .question-card:hover { border-color: var(--green-500); }
+    .question-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px; }
+    .question-type {
+      display: inline-block; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600;
+      background: var(--blue-50); color: var(--blue-600);
+    }
+    .question-text { font-size: 16px; line-height: 1.8; margin-bottom: 16px; }
+
+    /* Options */
+    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+    .option {
+      display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer;
+      border-radius: var(--radius-sm); border: 2px solid var(--gray-200); transition: all 0.2s;
+    }
+    .option:hover { background: var(--gray-100); border-color: var(--gray-300); }
+    .option.selected { background: var(--green-50); border-color: var(--green-500); }
+    .option.correct { background: var(--green-100); border-color: var(--green-600); }
+    .option.wrong { background: var(--red-50); border-color: var(--red-500); }
+    .option-circle {
+      width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--gray-300);
+      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .option.selected .option-circle { border-color: var(--green-500); color: var(--green-600); }
+    .option.correct .option-circle { background: var(--green-600); color: white; border-color: var(--green-600); }
+    .option.wrong .option-circle { background: var(--red-500); color: white; border-color: var(--red-500); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+      border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer;
+      border: none; transition: all 0.2s;
+    }
+    .btn-primary { background: var(--green-600); color: white; }
+    .btn-primary:hover { background: var(--green-700); transform: translateY(-1px); }
+    .btn-secondary { background: var(--gray-200); color: var(--gray-700); }
+    .btn-secondary:hover { background: var(--gray-300); }
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    /* Textarea for answer */
+    .textarea {
+      width: 100%; min-height: 120px; padding: 16px; border: 2px solid var(--gray-200);
+      border-radius: var(--radius-sm); font-family: inherit; font-size: 14px; line-height: 1.7;
+      resize: vertical; transition: border-color 0.2s;
+    }
+    .textarea:focus { outline: none; border-color: var(--green-500); }
+
+    /* Fill Blank */
+    .blank-input {
+      display: inline-block; width: 120px; padding: 4px 8px; border: none;
+      border-bottom: 2px solid var(--green-500); font-size: inherit; font-family: inherit;
+      text-align: center; background: var(--green-50);
+    }
+    .blank-input:focus { outline: none; border-bottom-color: var(--green-600); }
+
+    /* Matching */
+    .matching-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .matching-item {
+      padding: 12px 16px; border: 2px solid var(--gray-200); border-radius: var(--radius-sm);
+      cursor: pointer; transition: all 0.2s; text-align: center; font-size: 15px;
+    }
+    .matching-item:hover { border-color: var(--blue-500); }
+    .matching-item.selected { border-color: var(--blue-600); background: var(--blue-50); }
+    .matching-item.matched { border-color: var(--green-500); background: var(--green-50); }
+    .matching-item.wrong { border-color: var(--red-500); background: var(--red-50); }
+
+    /* Progress Bar */
+    .progress-bar { height: 8px; background: var(--gray-200); border-radius: 4px; overflow: hidden; margin: 16px 0; }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--green-500), var(--yellow-500)); border-radius: 4px; transition: width 0.3s ease; }
+
+    /* Weak Points List */
+    .weak-list { display: flex; flex-direction: column; gap: 12px; }
+    .weak-item {
+      display: flex; justify-content: space-between; align-items: center; padding: 16px;
+      background: var(--gray-50); border-radius: var(--radius-sm); border-left: 4px solid var(--red-500);
+    }
+    .weak-info { flex: 1; }
+    .weak-title { font-weight: 600; margin-bottom: 4px; }
+    .weak-detail { font-size: 13px; color: var(--gray-500); }
+
+    /* Score Display */
+    .score-big {
+      font-size: 48px; font-weight: 700; text-align: center; padding: 32px;
+      color: var(--green-600); font-family: 'Noto Serif SC', serif;
+    }
+
+    /* Quiz Timer */
+    .timer {
+      display: flex; align-items: center; gap: 8px; padding: 8px 16px;
+      background: var(--gray-100); border-radius: var(--radius-sm); font-weight: 600;
+    }
+    .timer svg { width: 20px; height: 20px; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: var(--gray-100); padding: 4px; border-radius: var(--radius-sm); }
+    .tab {
+      flex: 1; padding: 10px; text-align: center; font-size: 14px; font-weight: 500;
+      cursor: pointer; border-radius: var(--radius-sm); transition: all 0.2s;
+    }
+    .tab:hover { background: white; }
+    .tab.active { background: white; box-shadow: var(--shadow); color: var(--green-700); font-weight: 600; }
+
+    /* Knowledge Cards */
+    .knowledge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+    .knowledge-card {
+      padding: 16px; background: var(--gray-50); border-radius: var(--radius-sm);
+      cursor: pointer; border: 2px solid transparent; transition: all 0.2s; text-align: center;
+    }
+    .knowledge-card:hover { border-color: var(--green-500); transform: translateY(-2px); }
+    .knowledge-card.mastered { background: var(--green-50); border-color: var(--green-500); }
+    .knowledge-card .chapter { font-weight: 700; margin-bottom: 4px; }
+    .knowledge-card .title { font-size: 13px; color: var(--gray-500); }
+
+    /* Tip Card */
+    .tip-card {
+      background: linear-gradient(135deg, var(--yellow-50), var(--yellow-100));
+      padding: 20px; border-radius: var(--radius-sm); border-left: 4px solid var(--yellow-500);
+      margin-bottom: 24px;
+    }
+    .tip-card h4 { color: var(--yellow-500); margin-bottom: 8px; }
+
+    /* Explanation Box */
+    .explanation {
+      margin-top: 12px; padding: 16px; background: var(--blue-50); border-radius: var(--radius-sm);
+      border-left: 4px solid var(--blue-500); font-size: 14px; line-height: 1.8;
+    }
+    .explanation h4 { color: var(--blue-600); margin-bottom: 8px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container { padding: 16px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .matching-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Page Section */
+    .page-section { display: none; }
+    .page-section.active { display: block; }
+
+    /* Chapter Filter */
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+    .filter-btn {
+      padding: 8px 16px; border-radius: 20px; font-size: 13px; font-weight: 500;
+      cursor: pointer; border: 2px solid var(--gray-200); background: white; transition: all 0.2s;
+    }
+    .filter-btn:hover { border-color: var(--green-500); }
+    .filter-btn.active { background: var(--green-600); color: white; border-color: var(--green-600); }
+
+    /* Alert Box */
+    .alert {
+      padding: 16px 20px; border-radius: var(--radius-sm); margin-bottom: 16px;
+      display: flex; align-items: center; gap: 12px;
+    }
+    .alert-success { background: var(--green-50); border-left: 4px solid var(--green-500); }
+    .alert-warning { background: var(--yellow-50); border-left: 4px solid var(--yellow-500); }
+
+    /* Print Styles */
+    @media print {
+      .nav { display: none; }
+      .container { padding: 16px; }
+      .no-print { display: none; }
+    }
+
+    /* ==================== Experience Enhancer CSS ==================== 
+/* ============================================================
+   植物学期末速通系统 - 体验增强样式 v2.0
+   视觉体验、交互体验、个性化体验的样式支持
+   ============================================================ */
+
+/* ==================== CSS 变量系统 ==================== */
+:root {
+  /* 主题色彩 */
+  --bg-primary: #f9fafb;
+  --bg-surface: #ffffff;
+  --text-primary: #111827;
+  --text-secondary: #6b7280;
+  --color-primary: #22c55e;
+  --color-primary-text: #ffffff;
+  --border-color: #e5e7eb;
+
+  /* 间距系统 */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+
+  /* 圆角 */
+  --border-radius: 8px;
+  --border-radius-sm: 4px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+
+  /* 阴影 */
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07);
+  --shadow-lg: 0 10px 15px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px rgba(0,0,0,0.15);
+
+  /* 动画时长 */
+  --transition-fast: 150ms;
+  --transition-normal: 300ms;
+  --transition-slow: 500ms;
+
+  /* 字体 */
+  --font-size-base: 16px;
+  --font-size-sm: 14px;
+  --font-size-lg: 18px;
+  --font-size-xl: 20px;
+}
+
+/* ==================== 深色主题 ==================== */
+[data-theme="dark"] {
+  --bg-primary: #111827;
+  --bg-surface: #1f2937;
+  --text-primary: #f9fafb;
+  --text-secondary: #9ca3af;
+  --border-color: #374151;
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.3);
+}
+
+/* ==================== 护眼主题 ==================== */
+[data-theme="eyeCare"] {
+  --bg-primary: #faf4e8;
+  --bg-surface: #fdf8ef;
+  --text-primary: #4a4a4a;
+  --text-secondary: #7a7a7a;
+  --color-primary: #7cb342;
+  --border-color: #e0d8c8;
+}
+
+/* ==================== 午夜蓝主题 ==================== */
+[data-theme="midnight"] {
+  --bg-primary: #0f172a;
+  --bg-surface: #1e293b;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --color-primary: #38bdf8;
+  --border-color: #334155;
+}
+
+/* ==================== 基础样式 ==================== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+  min-height: 100vh;
+  transition: background-color var(--transition-normal),
+              color var(--transition-normal);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Noto Serif SC', Georgia, serif;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+a:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* ==================== 容器系统 ==================== */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--spacing-lg);
+}
+
+.exp-container {
+  background: var(--bg-surface);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-md);
+  margin-bottom: var(--spacing-lg);
+}
+
+.exp-container--flat {
+  box-shadow: none;
+  border: 1px solid var(--border-color);
+}
+
+/* ==================== 导航增强 ==================== */
+.nav {
+  background: linear-gradient(135deg, var(--color-primary), #15803d);
+  padding: var(--spacing-md) var(--spacing-lg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+}
+
+.nav--glass {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border-color);
+}
+
+[data-theme="dark"] .nav--glass {
+  background: rgba(31, 41, 55, 0.95);
+}
+
+.nav-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.nav-brand h1 {
+  font-size: 18px;
+  color: white;
+}
+
+.nav--glass .nav-brand h1 {
+  color: var(--text-primary);
+}
+
+.nav-links {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.nav-link {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  border: 2px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.nav--glass .nav-link:hover {
+  background: var(--bg-primary);
+}
+
+.nav-link.active {
+  background: white;
+  color: var(--color-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+}
+
+[data-theme="dark"] .nav-link.active {
+  background: var(--bg-primary);
+  color: var(--color-primary);
+}
+
+/* 导航链接涟漪效果 */
+.nav-link::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.nav-link:active::after {
+  width: 200%;
+  height: 200%;
+}
+
+/* ==================== 卡片系统 ==================== */
+.card {
+  background: var(--bg-surface);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-color);
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+  border-color: var(--color-primary);
+}
+
+.card__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.card__title {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.card__icon {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: white;
+  border-radius: var(--border-radius);
+  font-size: 18px;
+}
+
+.card__body {
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.card__footer {
+  margin-top: var(--spacing-md);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+/* 卡片装饰条 */
+.card--accent {
+  border-left: 4px solid var(--color-primary);
+}
+
+.card--accent-red { border-left-color: #ef4444; }
+.card--accent-blue { border-left-color: #3b82f6; }
+.card--accent-yellow { border-left-color: #eab308; }
+.card--accent-purple { border-left-color: #a855f7; }
+
+/* ==================== 按钮系统 ==================== */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  border-radius: var(--border-radius);
+  border: none;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* 按钮涟漪效果 */
+.btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.3s, height 0.3s;
+}
+
+.btn:active:not(:disabled)::after {
+  width: 200%;
+  height: 200%;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-primary-text);
+}
+
+.btn--primary:hover:not(:disabled) {
+  background: #16a34a;
+  box-shadow: var(--shadow-md);
+}
+
+.btn--secondary {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  background: var(--border-color);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  background: var(--bg-primary);
+}
+
+.btn--danger {
+  background: #ef4444;
+  color: white;
+}
+
+.btn--danger:hover:not(:disabled) {
+  background: #dc2626;
+}
+
+/* 按钮尺寸 */
+.btn--sm {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  font-size: 12px;
+}
+
+.btn--lg {
+  padding: var(--spacing-md) var(--spacing-lg);
+  font-size: var(--font-size-lg);
+}
+
+/* ==================== 表单元素 ==================== */
+.input {
+  width: 100%;
+  padding: var(--spacing-sm) var(--spacing-md);
+  font-size: var(--font-size-base);
+  color: var(--text-primary);
+  background: var(--bg-surface);
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.input::placeholder {
+  color: var(--text-secondary);
+}
+
+.select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  background-size: 20px;
+  padding-right: 40px;
+}
+
+.checkbox {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-primary);
+}
+
+/* ==================== 标签/徽章 ==================== */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  gap: var(--spacing-xs);
+}
+
+.badge--primary {
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--color-primary);
+}
+
+.badge--secondary {
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.badge--warning {
+  background: rgba(234, 179, 8, 0.1);
+  color: #ca8a04;
+}
+
+.badge--danger {
+  background: rgba(239, 68, 68, 0.1);
+  color: #dc2626;
+}
+
+/* ==================== 问题卡片 ==================== */
+.question-card {
+  background: var(--bg-surface);
+  border-radius: var(--border-radius-lg);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  border: 2px solid var(--border-color);
+  transition: all var(--transition-fast);
+}
+
+.question-card:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-md);
+}
+
+.question-card--correct {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.question-card--wrong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.05);
+}
+
+.question-card--selected {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.question-text {
+  font-size: var(--font-size-lg);
+  line-height: 1.8;
+  margin-bottom: var(--spacing-md);
+  color: var(--text-primary);
+}
+
+/* ==================== 选项系统 ==================== */
+.options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  padding: var(--spacing-md);
+  cursor: pointer;
+  border: 2px solid var(--border-color);
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+  position: relative;
+  overflow: hidden;
+}
+
+.option:hover {
+  border-color: var(--color-primary);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.option.selected {
+  border-color: var(--color-primary);
+  background: rgba(34, 197, 94, 0.1);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+}
+
+.option.correct {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.15);
+  animation: correctFlash 0.5s ease;
+}
+
+.option.wrong {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.15);
+  animation: wrongShake 0.4s ease;
+}
+
+.option-label {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  border-radius: 50%;
+  font-weight: 600;
+  font-size: var(--font-size-sm);
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.option.selected .option-label {
+  background: var(--color-primary);
+  color: white;
+}
+
+.option.correct .option-label {
+  background: #22c55e;
+  color: white;
+}
+
+.option.wrong .option-label {
+  background: #ef4444;
+  color: white;
+}
+
+.option-text {
+  flex: 1;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+
+/* ==================== 进度条 ==================== */
+.progress {
+  width: 100%;
+  height: 8px;
+  background: var(--bg-primary);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.progress__bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), #16a34a);
+  border-radius: 4px;
+  transition: width var(--transition-normal);
+}
+
+.progress--lg {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.progress--lg .progress__bar {
+  border-radius: 6px;
+}
+
+.progress--animated .progress__bar {
+  animation: progressPulse 2s ease-in-out infinite;
+}
+
+@keyframes progressPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* ==================== 模态框 ==================== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  opacity: 0;
+  visibility: hidden;
+  transition: all var(--transition-normal);
+  backdrop-filter: blur(4px);
+}
+
+.modal-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal {
+  background: var(--bg-surface);
+  border-radius: var(--border-radius-xl);
+  padding: var(--spacing-xl);
+  max-width: 500px;
+  width: 90%;
+  box-shadow: var(--shadow-xl);
+  transform: scale(0.9) translateY(20px);
+  transition: transform var(--transition-normal);
+}
+
+.modal-overlay.active .modal {
+  transform: scale(1) translateY(0);
+}
+
+.modal__icon {
+  font-size: 48px;
+  text-align: center;
+  margin-bottom: var(--spacing-md);
+}
+
+.modal__title {
+  font-size: var(--font-size-xl);
+  text-align: center;
+  margin-bottom: var(--spacing-sm);
+  color: var(--text-primary);
+}
+
+.modal__message {
+  text-align: center;
+  color: var(--text-secondary);
+  margin-bottom: var(--spacing-lg);
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: center;
+  gap: var(--spacing-sm);
+}
+
+/* ==================== 提示/Toast ==================== */
+.toast {
+  position: fixed;
+  bottom: var(--spacing-lg);
+  right: var(--spacing-lg);
+  background: var(--bg-surface);
+  border-radius: var(--border-radius);
+  padding: var(--spacing-md);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  min-width: 300px;
+  max-width: 400px;
+  transform: translateX(120%);
+  transition: transform var(--transition-normal);
+  z-index: 1001;
+  border-left: 4px solid var(--color-primary);
+}
+
+.toast.active {
+  transform: translateX(0);
+}
+
+.toast--success {
+  border-left-color: #22c55e;
+}
+
+.toast--error {
+  border-left-color: #ef4444;
+}
+
+.toast--warning {
+  border-left-color: #eab308;
+}
+
+.toast__icon {
+  font-size: 24px;
+}
+
+.toast__message {
+  flex: 1;
+  color: var(--text-primary);
+  font-size: var(--font-size-sm);
+}
+
+.toast__close {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font-size: 18px;
+  opacity: 0.6;
+  transition: opacity var(--transition-fast);
+}
+
+.toast__close:hover {
+  opacity: 1;
+}
+
+/* ==================== 骨架屏加载 ==================== */
+.skeleton {
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  border-radius: var(--border-radius);
+}
+
+[data-theme="dark"] .skeleton {
+  background: linear-gradient(90deg, #2a2a2a 25%, #3a3a3a 50%, #2a2a2a 75%);
+  background-size: 200% 100%;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-text {
+  height: 16px;
+  width: 100%;
+  margin-bottom: var(--spacing-sm);
+}
+
+.skeleton-text--lg {
+  height: 24px;
+}
+
+.skeleton-text--sm {
+  height: 12px;
+}
+
+.skeleton-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+
+.skeleton-rect {
+  height: 100px;
+  width: 100%;
+}
+
+/* ==================== 动画类 ==================== */
+.animate-fadeIn {
+  animation: fadeIn var(--transition-normal) ease;
+}
+
+.animate-fadeInUp {
+  animation: fadeInUp var(--transition-normal) ease;
+}
+
+.animate-fadeInDown {
+  animation: fadeInDown var(--transition-normal) ease;
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft var(--transition-normal) ease;
+}
+
+.animate-slideInRight {
+  animation: slideInRight var(--transition-normal) ease;
+}
+
+.animate-scaleIn {
+  animation: scaleIn var(--transition-normal) var(--ease-bounce);
+}
+
+.animate-bounceIn {
+  animation: bounceIn 0.6s var(--ease-bounce);
+}
+
+.animate-pulse {
+  animation: pulse 2s ease-in-out infinite;
+}
+
+.animate-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes bounceIn {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes successPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.02); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-5px); }
+  40% { transform: translateX(5px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+
+@keyframes correctFlash {
+  0% { background-color: rgba(34, 197, 94, 0.3); }
+  100% { background-color: transparent; }
+}
+
+@keyframes wrongShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-8px); }
+  75% { transform: translateX(8px); }
+}
+
+/* ==================== 工具类 ==================== */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-xs { gap: var(--spacing-xs); }
+.gap-sm { gap: var(--spacing-sm); }
+.gap-md { gap: var(--spacing-md); }
+.gap-lg { gap: var(--spacing-lg); }
+
+.mt-xs { margin-top: var(--spacing-xs); }
+.mt-sm { margin-top: var(--spacing-sm); }
+.mt-md { margin-top: var(--spacing-md); }
+.mt-lg { margin-top: var(--spacing-lg); }
+
+.mb-xs { margin-bottom: var(--spacing-xs); }
+.mb-sm { margin-bottom: var(--spacing-sm); }
+.mb-md { margin-bottom: var(--spacing-md); }
+.mb-lg { margin-bottom: var(--spacing-lg); }
+
+.p-sm { padding: var(--spacing-sm); }
+.p-md { padding: var(--spacing-md); }
+.p-lg { padding: var(--spacing-lg); }
+
+.text-center { text-align: center; }
+.text-sm { font-size: var(--font-size-sm); }
+.text-lg { font-size: var(--font-size-lg); }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+
+.text-secondary { color: var(--text-secondary); }
+.text-primary { color: var(--color-primary); }
+
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+
+.overflow-hidden { overflow: hidden; }
+.relative { position: relative; }
+.absolute { position: absolute; }
+
+/* ==================== 响应式 ==================== */
+@media (max-width: 768px) {
+  :root {
+    --spacing-lg: 16px;
+    --spacing-xl: 24px;
+  }
+
+  .nav-inner {
+    flex-direction: column;
+    gap: var(--spacing-sm);
+  }
+
+  .nav-links {
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .modal {
+    width: 95%;
+    padding: var(--spacing-lg);
+  }
+
+  .toast {
+    left: var(--spacing-md);
+    right: var(--spacing-md);
+    min-width: auto;
+  }
+}
+
+/* ==================== 禁用动画 ==================== */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ==================== 打印样式 ==================== */
+@media print {
+  .nav, .toast, .modal-overlay {
+    display: none !important;
+  }
+
+  body {
+    background: white;
+    color: black;
+  }
+}
+
+  </style>
+</head>
+<body>
+  <div x-data="app()" x-init="init()">
+    <!-- Navigation -->
+    <nav class="nav">
+      <div class="nav-inner">
+        <div class="nav-brand">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 4v18m0 0l6-6m-6 6l-6-6M6 28h20"/>
+            <circle cx="16" cy="4" r="2" fill="currentColor"/>
+          </svg>
+          <h1>植物学期末速通系统</h1>
+        </div>
+        <div class="nav-links">
+          <div class="nav-link" :class="{active: currentPage === 'dashboard'}" @click="currentPage = 'dashboard'">📊 总览</div>
+          <div class="nav-link" :class="{active: currentPage === 'exam-pattern'}" @click="currentPage = 'exam-pattern'">📋 考情</div>
+          <div class="nav-link" :class="{active: currentPage === 'practice'}" @click="currentPage = 'practice'">🎯 刷题</div>
+          <div class="nav-link" :class="{active: currentPage === 'weak-points'}" @click="currentPage = 'weak-points'">💎 薄弱</div>
+          <div class="nav-link" :class="{active: currentPage === 'speed-review'}" @click="currentPage = 'speed-review'">⚡ 速记</div>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container">
+      <!-- ==================== DASHBOARD ==================== -->
+      <div class="page-section" :class="{active: currentPage === 'dashboard'}">
+        <div class="tip-card">
+          <h4>💡 冲刺建议</h4>
+          <p style="color: var(--gray-700);">根据你的答题数据，建议优先突破薄弱题型。当前最需要加强的是：<strong x-text="getWeakestType() || '开始做题获取诊断'"></strong></p>
+        </div>
+
+        <div class="dashboard-grid">
+          <div class="stat-card blue">
+            <h3>📝 已练习题数</h3>
+            <div class="value" x-text="totalQuestions">0</div>
+            <div class="sub">目标：300题</div>
+          </div>
+          <div class="stat-card green">
+            <h3>✅ 正确率</h3>
+            <div class="value" x-text="overallAccuracy + '%'">0%</div>
+            <div class="sub">目标：80%以上</div>
+          </div>
+          <div class="stat-card red">
+            <h3>❌ 待攻克题数</h3>
+            <div class="value" x-text="wrongCount">0</div>
+            <div class="sub">重点突破</div>
+          </div>
+          <div class="stat-card yellow">
+            <h3>⏱️ 学习时长</h3>
+            <div class="value" x-text="studyTime + '分'">0分</div>
+            <div class="sub">今日目标：120分钟</div>
+          </div>
+        </div>
+
+        <!-- Performance Chart -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">📊 题型掌握度</h2>
+          </div>
+          <div style="height: 300px;">
+            <canvas id="performanceChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Weak Points Quick View -->
+        <div class="section" x-show="weakTopics.length > 0">
+          <div class="section-header">
+            <h2 class="section-title">🔴 待攻克知识点</h2>
+            <button class="btn btn-secondary" @click="currentPage = 'weak-points'">查看全部</button>
+          </div>
+          <div class="weak-list">
+            <template x-for="(topic, index) in weakTopics.slice(0, 3)" :key="index">
+              <div class="weak-item">
+                <div class="weak-info">
+                  <div class="weak-title" x-text="topic.name"></div>
+                  <div class="weak-detail" x-text="'正确率：' + topic.accuracy + '% | 错误次数：' + topic.errors"></div>
+                </div>
+                <button class="btn btn-primary" style="padding: 8px 16px;" @click="practiceTopic(topic)">刷题</button>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== EXAM PATTERN ==================== -->
+      <div class="page-section" :class="{active: currentPage === 'exam-pattern'}">
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">📋 考试题型与分值</h2>
+          </div>
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 15px;">
+              <thead>
+                <tr style="background: var(--gray-50);">
+                  <th style="padding: 16px; text-align: left; border-bottom: 2px solid var(--gray-200);">题型</th>
+                  <th style="padding: 16px; text-align: center; border-bottom: 2px solid var(--gray-200);">分值</th>
+                  <th style="padding: 16px; text-align: center; border-bottom: 2px solid var(--gray-200);">数量</th>
+                  <th style="padding: 16px; text-align: center; border-bottom: 2px solid var(--gray-200);">难度</th>
+                  <th style="padding: 16px; text-align: center; border-bottom: 2px solid var(--gray-200);">你掌握</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(type, index) in examTypes" :key="index">
+                  <tr :style="index % 2 === 0 ? 'background: white;' : 'background: var(--gray-50);'">
+                    <td style="padding: 16px; font-weight: 600;" x-text="type.name"></td>
+                    <td style="padding: 16px; text-align: center; color: var(--green-600); font-weight: 700;" x-text="type.score + '分'"></td>
+                    <td style="padding: 16px; text-align: center;" x-text="type.count"></td>
+                    <td style="padding: 16px; text-align: center;">
+                      <span :class="'badge ' + (type.difficulty === '高' ? 'badge-red' : type.difficulty === '中' ? 'badge-blue' : 'badge-green')" x-text="type.difficulty"></span>
+                    </td>
+                    <td style="padding: 16px; text-align: center;">
+                      <div class="progress-bar" style="width: 100px; margin: 0;">
+                        <div class="progress-fill" :style="'width:' + type.mastery + '%'"></div>
+                      </div>
+                      <div style="font-size: 12px; color: var(--gray-500); margin-top: 4px;" x-text="type.mastery + '%'"></div>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 名词解释范围 -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">📖 名词解释重点（10分）</h2>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;">
+            <template x-for="(term, index) in nounTerms" :key="index">
+              <div class="question-card" style="margin-bottom: 0; cursor: pointer;" @click="toggleTerm(index)">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <div style="font-weight: 600;" x-text="term"></div>
+                  <span :class="'badge ' + (masteredTerms.includes(term) ? 'badge-green' : 'badge-red')" x-text="masteredTerms.includes(term) ? '已掌握' : '未掌握'"></span>
+                </div>
+                <div x-show="expandedTerm === index" style="margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--gray-200); font-size: 14px; line-height: 1.8; color: var(--gray-600);" x-html="nounDefinitions[term] || '暂无定义'"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- 简答题范围 -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">📝 简答题重点（30分）</h2>
+          </div>
+          <div class="weak-list">
+            <template x-for="(q, index) in shortQuestions" :key="index">
+              <div class="question-card" style="margin-bottom: 0; cursor: pointer;" @click="toggleShortAnswer(index)">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                  <div style="flex: 1;">
+                    <div style="font-weight: 600; margin-bottom: 4px;" x-text="'问题 ' + (index+1)"></div>
+                    <div style="font-size: 15px; line-height: 1.7;" x-text="q.question"></div>
+                  </div>
+                  <span :class="'badge ' + (masteredShorts.includes(index) ? 'badge-green' : 'badge-red')" x-text="masteredShorts.includes(index) ? '已掌握' : '待攻克'" style="flex-shrink: 0; margin-left: 12px;"></span>
+                </div>
+                <div x-show="expandedShort === index" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-200); line-height: 2; color: var(--gray-600);" x-html="q.answer"></div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== PRACTICE ==================== -->
+      <div class="page-section" :class="{active: currentPage === 'practice'}">
+        <!-- Filter -->
+        <div class="filter-row">
+          <button class="filter-btn" :class="{active: practiceType === 'all'}" @click="practiceType = 'all'; generateQuestion()">全部</button>
+          <button class="filter-btn" :class="{active: practiceType === '选择题'}" @click="practiceType = '选择题'; generateQuestion()">选择题（20分）</button>
+          <button class="filter-btn" :class="{active: practiceType === '名词解释'}" @click="practiceType = '名词解释'; generateQuestion()">名词解释（10分）</button>
+          <button class="filter-btn" :class="{active: practiceType === '填空题'}" @click="practiceType = '填空题'; generateQuestion()">填空题（10分）</button>
+          <button class="filter-btn" :class="{active: practiceType === '判断改错'}" @click="practiceType = '判断改错'; generateQuestion()">判断改错（10分）</button>
+          <button class="filter-btn" :class="{active: practiceType === '简答题'}" @click="practiceType = '简答题'; generateQuestion()">简答题（30分）</button>
+          <button class="filter-btn" :class="{active: practiceType === '图解题'}" @click="practiceType = '图解题'; generateQuestion()">图解题（10分）</button>
+        </div>
+
+        <div class="alert alert-success" x-show="currentQuestion">
+          <span>📝</span>
+          <span>第 <strong x-text="questionNumber"></strong> 题 | 共 <strong x-text="questionsInSession"></strong> 题</span>
+        </div>
+
+        <div class="progress-bar">
+          <div class="progress-fill" :style="'width:' + (questionNumber / questionsInSession * 100) + '%'"></div>
+        </div>
+
+        <!-- Question Display -->
+        <div class="section" x-show="currentQuestion" x-transition>
+          <div class="question-header">
+            <span class="question-type" x-text="currentQuestion?.type"></span>
+            <span class="badge badge-blue" x-text="currentQuestion?.chapter || ''"></span>
+          </div>
+
+          <div class="question-text" x-text="currentQuestion?.question"></div>
+
+          <!-- Multiple Choice -->
+          <div class="options-grid" x-show="currentQuestion?.type === '选择题'">
+            <template x-for="(opt, index) in (currentQuestion?.options || [])" :key="index">
+              <div class="option"
+                   :class="{
+                     'selected': selectedOption === index && !optionSubmitted,
+                     'correct': optionSubmitted && index === currentQuestion?.correct,
+                     'wrong': optionSubmitted && selectedOption === index && index !== currentQuestion?.correct
+                   }"
+                   @click="selectOption(index)">
+                <div class="option-circle" x-text="String.fromCharCode(65 + index)"></div>
+                <div x-text="opt"></div>
+              </div>
+            </template>
+          </div>
+
+          <!-- Fill Blank -->
+          <div x-show="currentQuestion?.type === '填空题'" style="line-height: 3;">
+            <span x-html="currentQuestion?.text"></span>
+          </div>
+
+          <!-- True/False -->
+          <div x-show="currentQuestion?.type === '判断改错'" style="margin-bottom: 16px;">
+            <div class="options-grid" style="grid-template-columns: 1fr 1fr;">
+              <div class="option" :class="{'selected': judgeAnswer === '正确' && !judgeSubmitted}" @click="judgeAnswer = '正确'">
+                <div class="option-circle">✓</div>
+                <div>正确</div>
+              </div>
+              <div class="option" :class="{'selected': judgeAnswer === '错误' && !judgeSubmitted}" @click="judgeAnswer = '错误'">
+                <div class="option-circle">✗</div>
+                <div>错误</div>
+              </div>
+            </div>
+            <div x-show="judgeAnswer === '错误' && !judgeSubmitted" style="margin-top: 16px;">
+              <label style="font-weight: 600; display: block; margin-bottom: 8px;">改正：</label>
+              <textarea class="textarea" x-model="correctionAnswer" placeholder="请输入正确的说法..." style="min-height: 80px;"></textarea>
+            </div>
+          </div>
+
+          <!-- Short Answer -->
+          <div x-show="currentQuestion?.type === '简答题' || currentQuestion?.type === '图解题'">
+            <textarea class="textarea" x-model="shortAnswer" placeholder="请输入你的答案..."></textarea>
+          </div>
+
+          <!-- Noun Explanation -->
+          <div x-show="currentQuestion?.type === '名词解释'">
+            <textarea class="textarea" x-model="nounAnswer" placeholder="请输入名词的定义和解释..."></textarea>
+          </div>
+
+          <!-- Explanation -->
+          <div class="explanation" x-show="showExplanation">
+            <h4>📖 参考答案</h4>
+            <div x-html="currentQuestion?.explanation"></div>
+          </div>
+
+          <!-- Actions -->
+          <div class="btn-group" style="margin-top: 20px;">
+            <button class="btn btn-primary" @click="submitAnswer()" x-show="!optionSubmitted && !judgeSubmitted && !shortSubmitted">
+              提交答案
+            </button>
+            <button class="btn btn-primary" @click="nextQuestion()" x-show="optionSubmitted || judgeSubmitted || shortSubmitted">
+              下一题 →
+            </button>
+            <button class="btn btn-secondary" @click="showExplanation = !showExplanation" x-show="optionSubmitted || judgeSubmitted || shortSubmitted">
+              <span x-text="showExplanation ? '隐藏答案' : '查看答案'"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- No Question State -->
+        <div class="section" x-show="!currentQuestion" style="text-align: center; padding: 60px;">
+          <div style="font-size: 48px; margin-bottom: 16px;">🎯</div>
+          <h3 style="margin-bottom: 8px;">选择题型开始刷题</h3>
+          <p style="color: var(--gray-500); margin-bottom: 24px;">或点击"开始刷题"按钮</p>
+          <button class="btn btn-primary" @click="generateQuestion()">开始刷题</button>
+        </div>
+      </div>
+
+      <!-- ==================== WEAK POINTS ==================== -->
+      <div class="page-section" :class="{active: currentPage === 'weak-points'}">
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">💎 薄弱知识点诊断</h2>
+            <button class="btn btn-primary" @click="analyzeWeakPoints()">重新分析</button>
+          </div>
+
+          <div class="alert alert-warning" x-show="weakTopics.length === 0">
+            <span>💡</span>
+            <span>通过刷题练习，系统将自动识别你的薄弱环节</span>
+          </div>
+
+          <div class="weak-list" x-show="weakTopics.length > 0">
+            <template x-for="(topic, index) in weakTopics" :key="index">
+              <div class="weak-item">
+                <div class="weak-info">
+                  <div class="weak-title" x-text="topic.name"></div>
+                  <div class="weak-detail">
+                    <span x-text="'正确率：' + topic.accuracy + '%'"></span> |
+                    <span x-text="'错误：' + topic.errors + '次'"></span> |
+                    <span x-text="'优先级：' + (topic.priority >= 8 ? '🔴 高' : topic.priority >= 5 ? '🟡 中' : '🟢 低')"></span>
+                  </div>
+                </div>
+                <button class="btn btn-primary" style="padding: 8px 16px;" @click="practiceTopic(topic)">
+                  练习
+                </button>
+              </div>
+            </template>
+          </div>
+        </div>
+
+        <!-- Study Plan -->
+        <div class="section">
+          <div class="section-header">
+            <h2 class="section-title">📅 个性化冲刺计划</h2>
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+            <div class="question-card" style="border-left: 4px solid var(--red-500);">
+              <h4 style="color: var(--red-600); margin-bottom: 8px;">🔴 第1优先（40%时间）</h4>
+              <p style="font-size: 14px; line-height: 1.8;" x-text="studyPlan.priority1 || '继续做题诊断中...'"></p>
+            </div>
+            <div class="question-card" style="border-left: 4px solid var(--yellow-500);">
+              <h4 style="color: var(--yellow-500); margin-bottom: 8px;">🟡 第2优先（35%时间）</h4>
+              <p style="font-size: 14px; line-height: 1.8;" x-text="studyPlan.priority2 || '继续做题诊断中...'"></p>
+            </div>
+            <div class="question-card" style="border-left: 4px solid var(--green-500);">
+              <h4 style="color: var(--green-600); margin-bottom: 8px;">🟢 第3优先（25%时间）</h4>
+              <p style="font-size: 14px; line-height: 1.8;" x-text="studyPlan.priority3 || '继续做题诊断中...'"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SPEED REVIEW ==================== -->
+      <div class="page-section" :class="{active: currentPage === 'speed-review'}">
+        <div class="tabs">
+          <div class="tab" :class="{active: reviewTab === 'flash'}" @click="reviewTab = 'flash'">🃏 闪卡</div>
+          <div class="tab" :class="{active: reviewTab === 'key'}" @click="reviewTab = 'key'">⚡ 核心速查</div>
+          <div class="tab" :class="{active: reviewTab === 'mistakes'}" @click="reviewTab = 'mistakes'">❌ 错题本</div>
+        </div>
+
+        <!-- Flashcards -->
+        <div class="section" x-show="reviewTab === 'flash'">
+          <div class="section-header">
+            <h2 class="section-title">🃏 高频考点闪卡</h2>
+            <span class="badge badge-blue" x-text="'第 ' + (flashcardIndex + 1) + '/' + flashcards.length + ' 张'"></span>
+          </div>
+
+          <div style="display: flex; justify-content: center; margin-bottom: 24px;">
+            <div class="question-card"
+                 style="width: 100%; max-width: 600px; min-height: 250px; cursor: pointer; text-align: center; display: flex; flex-direction: column; justify-content: center; align-items: center;"
+                 @click="flipFlashcard()">
+              <div x-show="!flashcardFlipped">
+                <div style="font-size: 16px; font-weight: 600; line-height: 1.8;" x-text="flashcards[flashcardIndex]?.front"></div>
+                <div style="color: var(--gray-500); margin-top: 16px; font-size: 14px;">👆 点击查看答案</div>
+              </div>
+              <div x-show="flashcardFlipped" style="color: var(--green-700);">
+                <div style="font-size: 15px; line-height: 2;" x-text="flashcards[flashcardIndex]?.back"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-group" style="justify-content: center;">
+            <button class="btn btn-secondary" @click="prevFlashcard()">← 上一张</button>
+            <button class="btn btn-primary" @click="nextFlashcard()">下一张 →</button>
+          </div>
+        </div>
+
+        <!-- Key Points -->
+        <div class="section" x-show="reviewTab === 'key'">
+          <div class="section-header">
+            <h2 class="section-title">⚡ 核心知识速查表</h2>
+          </div>
+
+          <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; font-size: 14px;">
+              <thead>
+                <tr style="background: var(--green-600); color: white;">
+                  <th style="padding: 14px; text-align: left;">考点</th>
+                  <th style="padding: 14px; text-align: left;">要点</th>
+                  <th style="padding: 14px; text-align: center;">分值</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="(point, index) in keyPoints" :key="index">
+                  <tr :style="index % 2 === 0 ? 'background: white;' : 'background: var(--gray-50);'">
+                    <td style="padding: 14px; font-weight: 600;" x-text="point.topic"></td>
+                    <td style="padding: 14px; line-height: 1.6;" x-text="point.key"></td>
+                    <td style="padding: 14px; text-align: center; color: var(--green-600); font-weight: 700;" x-text="point.score"></td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Mistakes -->
+        <div class="section" x-show="reviewTab === 'mistakes'">
+          <div class="section-header">
+            <h2 class="section-title">❌ 错题本</h2>
+            <button class="btn btn-secondary" @click="clearMistakes()">清空错题</button>
+          </div>
+
+          <div class="alert alert-warning" x-show="mistakes.length === 0">
+            <span>🎉</span>
+            <span>太棒了！暂无错题记录</span>
+          </div>
+
+          <div class="weak-list">
+            <template x-for="(mistake, index) in mistakes" :key="index">
+              <div class="question-card" style="margin-bottom: 0;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                  <div style="flex: 1;">
+                    <div class="question-type" style="margin-bottom: 8px;" x-text="mistake.type"></div>
+                    <div style="font-weight: 600; margin-bottom: 8px;" x-text="mistake.question"></div>
+                    <div style="font-size: 14px; color: var(--red-500); margin-bottom: 8px;">
+                      你的答案：<span x-text="mistake.userAnswer"></span>
+                    </div>
+                    <div style="font-size: 14px; color: var(--green-600);">
+                      正确答案：<span x-text="mistake.correctAnswer"></span>
+                    </div>
+                  </div>
+                  <button class="btn btn-secondary" style="padding: 6px 12px; font-size: 12px;" @click="removeMistake(index)">移除</button>
+                </div>
+              </div>
+            </template>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Start Button (Floating) -->
+    <div style="position: fixed; bottom: 24px; right: 24px; z-index: 100;" x-show="currentPage === 'practice'">
+      <button class="btn btn-primary" style="padding: 14px 28px; font-size: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);" @click="generateQuestion()">
+        🎯 开始刷题
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // ============================================================
+    // Experience Enhancer Module
+    // ============================================================
+// ============================================================
+// 植物学期末速通系统 - 体验增强模块 v2.0
+// 包含：视觉、听觉、交互、个性化、性能 五大体验维度
+// ============================================================
+
+const ExperienceEnhancer = (() => {
+  'use strict';
+
+  // ==========================================
+  // 1. 视觉体验系统
+  // ==========================================
+  const VisualEngine = {
+    // 配置参数
+    config: {
+      animations: true,
+      duration: {
+        fast: 150,
+        normal: 300,
+        slow: 500,
+      },
+      easing: {
+        easeOut: 'cubic-bezier(0.33, 1, 0.68, 1)',
+        easeInOut: 'cubic-bezier(0.65, 0, 0.35, 1)',
+        bounce: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+        elastic: 'cubic-bezier(0.68, -0.55, 0.265, 1.55)',
+      },
+    },
+
+    // 页面过渡动画
+    pageTransition: {
+      // 淡入淡出
+      fade: (fromEl, toEl, duration = 300) => {
+        if (!fromEl || !toEl) return Promise.resolve();
+        return new Promise(resolve => {
+          fromEl.style.transition = `opacity ${duration}ms`;
+          toEl.style.transition = `opacity ${duration}ms`;
+          fromEl.style.opacity = '0';
+          setTimeout(() => {
+            fromEl.style.display = 'none';
+            toEl.style.display = 'block';
+            toEl.style.opacity = '0';
+            requestAnimationFrame(() => {
+              toEl.style.opacity = '1';
+              setTimeout(resolve, duration);
+            });
+          }, duration);
+        });
+      },
+
+      // 滑入滑出
+      slide: (fromEl, toEl, direction = 'left', duration = 400) => {
+        if (!fromEl || !toEl) return Promise.resolve();
+        return new Promise(resolve => {
+          const slideOut = direction === 'left' ? -100 : 100;
+          fromEl.style.transition = `transform ${duration}ms`;
+          fromEl.style.transform = `translateX(${slideOut}%)`;
+          setTimeout(() => {
+            fromEl.style.display = 'none';
+            fromEl.style.transform = 'none';
+            toEl.style.display = 'block';
+            toEl.style.transform = `translateX(${-slideOut}%)`;
+            toEl.style.transition = `transform ${duration}ms`;
+            requestAnimationFrame(() => {
+              toEl.style.transform = 'translateX(0)';
+              setTimeout(resolve, duration);
+            });
+          }, duration);
+        });
+      },
+
+      // 缩放过渡
+      zoom: (fromEl, toEl, duration = 400) => {
+        if (!fromEl || !toEl) return Promise.resolve();
+        return new Promise(resolve => {
+          fromEl.style.transition = `transform ${duration}ms, opacity ${duration}ms`;
+          fromEl.style.transform = 'scale(0.95)';
+          fromEl.style.opacity = '0';
+          setTimeout(() => {
+            fromEl.style.display = 'none';
+            toEl.style.display = 'block';
+            toEl.style.transform = 'scale(1.05)';
+            toEl.style.opacity = '0';
+            toEl.style.transition = `transform ${duration}ms, opacity ${duration}ms`;
+            requestAnimationFrame(() => {
+              toEl.style.transform = 'scale(1)';
+              toEl.style.opacity = '1';
+              setTimeout(resolve, duration);
+            });
+          }, duration);
+        });
+      },
+    },
+
+    // 元素进入动画
+    entrance: {
+      // 淡入上升
+      fadeInUp: (el, delay = 0, duration = 400) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(20px)';
+        el.style.transition = `opacity ${duration}ms, transform ${duration}ms`;
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'translateY(0)';
+        }, delay);
+      },
+
+      // 淡入缩放
+      fadeInScale: (el, delay = 0, duration = 300) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0.9)';
+        el.style.transition = `opacity ${duration}ms, transform ${duration}ms`;
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'scale(1)';
+        }, delay);
+      },
+
+      // 逐个元素动画
+      stagger: (elements, baseDelay = 50) => {
+        if (!elements) return;
+        Array.from(elements).forEach((el, i) => {
+          VisualEngine.entrance.fadeInUp(el, baseDelay * i);
+        });
+      },
+
+      // 弹性动画
+      bounceIn: (el, delay = 0, duration = 600) => {
+        if (!el) return;
+        el.style.opacity = '0';
+        el.style.transform = 'scale(0)';
+        el.style.transition = `opacity ${duration}ms, transform ${duration}ms ${VisualEngine.config.easing.bounce}`;
+        setTimeout(() => {
+          el.style.opacity = '1';
+          el.style.transform = 'scale(1)';
+        }, delay);
+      },
+    },
+
+    // 悬停微交互
+    hover: {
+      // 悬停缩放
+      scale: (el, scale = 1.05) => {
+        if (!el) return;
+        el.style.transition = `transform ${VisualEngine.config.duration.fast}ms`;
+        el.addEventListener('mouseenter', () => el.style.transform = `scale(${scale})`);
+        el.addEventListener('mouseleave', () => el.style.transform = 'scale(1)');
+      },
+
+      // 悬停提升
+      lift: (el, translateY = -5) => {
+        if (!el) return;
+        el.style.transition = `transform ${VisualEngine.config.duration.fast}ms, box-shadow ${VisualEngine.config.duration.fast}ms`;
+        el.addEventListener('mouseenter', () => {
+          el.style.transform = `translateY(${translateY}px)`;
+          el.style.boxShadow = '0 10px 20px rgba(0,0,0,0.1)';
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.transform = 'translateY(0)';
+          el.style.boxShadow = '';
+        });
+      },
+
+      // 发光效果
+      glow: (el, color = 'rgba(34, 197, 94, 0.3)') => {
+        if (!el) return;
+        el.style.transition = `box-shadow ${VisualEngine.config.duration.normal}ms`;
+        el.addEventListener('mouseenter', () => {
+          el.style.boxShadow = `0 0 20px ${color}`;
+        });
+        el.addEventListener('mouseleave', () => {
+          el.style.boxShadow = '';
+        });
+      },
+    },
+
+    // 反馈动画
+    feedback: {
+      // 成功动画
+      success: (el) => {
+        if (!el) return;
+        el.style.animation = 'none';
+        el.offsetHeight; // 触发重绘
+        el.style.animation = 'successPulse 0.5s ease';
+        el.style.backgroundColor = 'var(--green-50)';
+        el.style.borderColor = 'var(--green-500)';
+        setTimeout(() => {
+          el.style.backgroundColor = '';
+          el.style.borderColor = '';
+        }, 1000);
+      },
+
+      // 错误动画
+      error: (el) => {
+        if (!el) return;
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = 'shake 0.5s ease';
+        el.style.backgroundColor = 'var(--red-50)';
+        el.style.borderColor = 'var(--red-500)';
+        setTimeout(() => {
+          el.style.backgroundColor = '';
+          el.style.borderColor = '';
+        }, 1000);
+      },
+
+      // 正确答案闪烁
+      correctFlash: (el) => {
+        if (!el) return;
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = 'correctFlash 0.6s ease';
+      },
+
+      // 错误答案抖动
+      wrongShake: (el) => {
+        if (!el) return;
+        el.style.animation = 'none';
+        el.offsetHeight;
+        el.style.animation = 'wrongShake 0.4s ease';
+      },
+
+      // 涟漪效果
+      ripple: (el, x, y) => {
+        if (!el) return;
+        const ripple = document.createElement('span');
+        ripple.style.cssText = `
+          position: absolute;
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.4);
+          transform: scale(0);
+          animation: ripple 0.6s ease-out;
+          pointer-events: none;
+        `;
+        const rect = el.getBoundingClientRect();
+        ripple.style.left = (x - rect.left) + 'px';
+        ripple.style.top = (y - rect.top) + 'px';
+        ripple.style.width = ripple.style.height = Math.max(rect.width, rect.height) + 'px';
+        el.appendChild(ripple);
+        setTimeout(() => ripple.remove(), 600);
+      },
+    },
+
+    // 加载状态
+    loading: {
+      // 旋转加载器
+      spinner: (el) => {
+        if (!el) return;
+        el.innerHTML = `
+          <div class="exp-spinner">
+            <div class="exp-spinner-ring"></div>
+            <div class="exp-spinner-ring"></div>
+            <div class="exp-spinner-ring"></div>
+          </div>
+        `;
+      },
+
+      // 进度条
+      progressBar: (el, progress) => {
+        if (!el) return;
+        el.innerHTML = `
+          <div class="exp-progress" style="width: ${progress}%"></div>
+        `;
+      },
+
+      // 脉冲效果
+      pulse: (el) => {
+        if (!el) return;
+        el.style.animation = 'pulse 2s infinite';
+      },
+
+      // 骨架屏
+      skeleton: (el, type = 'text') => {
+        if (!el) return;
+        const classes = {
+          text: 'exp-skeleton-text',
+          circle: 'exp-skeleton-circle',
+          rect: 'exp-skeleton-rect',
+        };
+        el.classList.add('exp-skeleton', classes[type] || classes.text);
+      },
+
+      // 清除骨架屏
+      clearSkeleton: (el) => {
+        if (!el) return;
+        el.classList.remove('exp-skeleton', 'exp-skeleton-text', 'exp-skeleton-circle', 'exp-skeleton-rect');
+      },
+    },
+
+    // 创建动画样式
+    injectStyles: () => {
+      if (document.getElementById('exp-visual-styles')) return;
+      const styles = document.createElement('style');
+      styles.id = 'exp-visual-styles';
+      styles.textContent = `
+        @keyframes successPulse {
+          0%, 100% { transform: scale(1); }
+          50% { transform: scale(1.02); }
+        }
+
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          20% { transform: translateX(-5px); }
+          40% { transform: translateX(5px); }
+          60% { transform: translateX(-5px); }
+          80% { transform: translateX(5px); }
+        }
+
+        @keyframes correctFlash {
+          0% { background-color: var(--green-100); }
+          100% { background-color: transparent; }
+        }
+
+        @keyframes wrongShake {
+          0%, 100% { transform: translateX(0); }
+          25% { transform: translateX(-8px); }
+          75% { transform: translateX(8px); }
+        }
+
+        @keyframes ripple {
+          to { transform: scale(4); opacity: 0; }
+        }
+
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.5; }
+        }
+
+        @keyframes spin {
+          to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+          from { transform: translateY(20px); opacity: 0; }
+          to { transform: translateY(0); opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+        }
+
+        .exp-spinner {
+          display: inline-block;
+          position: relative;
+          width: 40px;
+          height: 40px;
+        }
+
+        .exp-spinner-ring {
+          box-sizing: border-box;
+          display: block;
+          position: absolute;
+          width: 32px;
+          height: 32px;
+          margin: 4px;
+          border: 3px solid var(--green-500);
+          border-radius: 50%;
+          animation: spin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+          border-color: var(--green-500) transparent transparent transparent;
+        }
+
+        .exp-spinner-ring:nth-child(1) { animation-delay: -0.45s; }
+        .exp-spinner-ring:nth-child(2) { animation-delay: -0.3s; }
+        .exp-spinner-ring:nth-child(3) { animation-delay: -0.15s; }
+
+        .exp-progress {
+          height: 4px;
+          background: linear-gradient(90deg, var(--green-500), var(--green-600));
+          border-radius: 2px;
+          transition: width 0.3s ease;
+        }
+
+        .exp-skeleton {
+          background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+          background-size: 200% 100%;
+          animation: shimmer 1.5s infinite;
+          border-radius: 4px;
+        }
+
+        .exp-skeleton-text { height: 16px; width: 100%; margin: 8px 0; }
+        .exp-skeleton-circle { width: 40px; height: 40px; border-radius: 50%; }
+        .exp-skeleton-rect { height: 100px; width: 100%; }
+
+        @keyframes shimmer {
+          0% { background-position: -200% 0; }
+          100% { background-position: 200% 0; }
+        }
+      `;
+      document.head.appendChild(styles);
+    },
+  };
+
+  // ==========================================
+  // 2. 听觉体验系统
+  // ==========================================
+  const AudioEngine = {
+    // 配置参数
+    config: {
+      enabled: true,
+      volume: 0.5,
+      soundEffects: true,
+      backgroundMusic: false,
+      sounds: {
+        click: { frequency: 800, duration: 50 },
+        correct: { frequency: 1200, duration: 200 },
+        error: { frequency: 300, duration: 300 },
+        complete: { frequency: [800, 1000, 1200], duration: 100 },
+        unlock: { frequency: [600, 800, 1000], duration: 150 },
+        flip: { frequency: 150, duration: 80 },
+      },
+    },
+
+    // 音频上下文
+    audioCtx: null,
+
+    // 初始化
+    init() {
+      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    },
+
+    // 播放音效
+    play(soundName) {
+      if (!this.config.enabled || !this.config.soundEffects) return;
+      if (!this.audioCtx) this.init();
+
+      const sound = this.config.sounds[soundName];
+      if (!sound) return;
+
+      const frequency = Array.isArray(sound.frequency)
+        ? sound.frequency
+        : [sound.frequency];
+
+      const playTone = (freq, startTime) => {
+        const oscillator = this.audioCtx.createOscillator();
+        const gainNode = this.audioCtx.createGain();
+
+        oscillator.connect(gainNode);
+        gainNode.connect(this.audioCtx.destination);
+
+        oscillator.frequency.value = freq;
+        oscillator.type = 'sine';
+
+        gainNode.gain.setValueAtTime(this.config.volume * 0.3, startTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + sound.duration / 1000);
+
+        oscillator.start(startTime);
+        oscillator.stop(startTime + sound.duration / 1000);
+      };
+
+      const now = this.audioCtx.currentTime;
+      frequency.forEach((freq, i) => {
+        playTone(freq, now + i * sound.duration / 1000);
+      });
+    },
+
+    // 音量控制
+    setVolume(value) {
+      this.config.volume = Math.max(0, Math.min(1, value));
+    },
+
+    // 切换音效
+    toggleSound() {
+      this.config.soundEffects = !this.config.soundEffects;
+      return this.config.soundEffects;
+    },
+
+    // 导出配置
+    getConfig() {
+      return { ...this.config };
+    },
+
+    // 加载配置
+    loadConfig(config) {
+      Object.assign(this.config, config);
+    },
+  };
+
+  // ==========================================
+  // 3. 交互体验系统
+  // ==========================================
+  const InteractionEngine = {
+    // 快捷键配置
+    shortcuts: {
+      enabled: true,
+      bindings: {
+        'ctrl+s': 'save',
+        'ctrl+z': 'undo',
+        'ctrl+f': 'search',
+        'ctrl+1': 'home',
+        'ctrl+2': 'chapters',
+        'ctrl+3': 'flashcards',
+        'ctrl+4': 'quiz',
+        ' ': 'nextQuestion',
+        'enter': 'confirm',
+        'escape': 'close',
+        'arrowLeft': 'prev',
+        'arrowRight': 'next',
+      },
+      callbacks: {},
+    },
+
+    // 手势配置
+    gestures: {
+      enabled: true,
+      thresholds: {
+        swipe: 50,
+        longPress: 500,
+        pinch: 0.2,
+      },
+      callbacks: {},
+    },
+
+    // 拖拽配置
+    drag: {
+      enabled: true,
+      snapToGrid: false,
+      gridSize: 20,
+    },
+
+    // 初始化快捷键
+    initShortcuts() {
+      if (!this.shortcuts.enabled) return;
+
+      document.addEventListener('keydown', (e) => {
+        const key = this.getShortcutKey(e);
+        const action = this.shortcuts.bindings[key];
+
+        if (action && this.shortcuts.callbacks[action]) {
+          e.preventDefault();
+          this.shortcuts.callbacks[action](e);
+          AudioEngine.play('click');
+        }
+      });
+    },
+
+    // 获取快捷键标识
+    getShortcutKey(e) {
+      const parts = [];
+      if (e.ctrlKey) parts.push('ctrl');
+      if (e.altKey) parts.push('alt');
+      if (e.shiftKey) parts.push('shift');
+      if (e.metaKey) parts.push('meta');
+      parts.push(e.key);
+      return parts.join('+');
+    },
+
+    // 注册快捷键
+    registerShortcut(action, callback) {
+      this.shortcuts.callbacks[action] = callback;
+    },
+
+    // 初始化手势
+    initGestures() {
+      if (!this.gestures.enabled) return;
+
+      let startX, startY, startTime;
+
+      document.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+        startTime = Date.now();
+      }, { passive: true });
+
+      document.addEventListener('touchend', (e) => {
+        if (!startX || !startY) return;
+
+        const endX = e.changedTouches[0].clientX;
+        const endY = e.changedTouches[0].clientY;
+        const deltaX = endX - startX;
+        const deltaY = endY - startY;
+        const deltaTime = Date.now() - startTime;
+
+        // 检测滑动
+        if (Math.abs(deltaX) > this.gestures.thresholds.swipe ||
+            Math.abs(deltaY) > this.gestures.thresholds.swipe) {
+          if (Math.abs(deltaX) > Math.abs(deltaY)) {
+            // 水平滑动
+            const direction = deltaX > 0 ? 'right' : 'left';
+            this.gestures.callbacks.swipe?.(direction, deltaX, deltaY);
+          } else {
+            // 垂直滑动
+            const direction = deltaY > 0 ? 'down' : 'up';
+            this.gestures.callbacks.swipe?.(direction, deltaX, deltaY);
+          }
+        }
+
+        // 检测长按
+        if (deltaTime > this.gestures.thresholds.longPress) {
+          this.gestures.callbacks.longPress?.(e);
+        }
+
+        startX = startY = null;
+      }, { passive: true });
+    },
+
+    // 注册手势
+    registerGesture(gesture, callback) {
+      this.gestures.callbacks[gesture] = callback;
+    },
+
+    // 拖拽功能
+    initDrag(element, options = {}) {
+      if (!element || !this.drag.enabled) return;
+
+      let isDragging = false;
+      let startX, startY, initialX, initialY;
+
+      element.style.cursor = 'grab';
+
+      element.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        initialX = element.offsetLeft;
+        initialY = element.offsetTop;
+        element.style.cursor = 'grabbing';
+        element.style.zIndex = 1000;
+      });
+
+      document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+
+        let deltaX = e.clientX - startX;
+        let deltaY = e.clientY - startY;
+
+        if (this.drag.snapToGrid) {
+          deltaX = Math.round(deltaX / this.drag.gridSize) * this.drag.gridSize;
+          deltaY = Math.round(deltaY / this.drag.gridSize) * this.drag.gridSize;
+        }
+
+        element.style.left = initialX + deltaX + 'px';
+        element.style.top = initialY + deltaY + 'px';
+      });
+
+      document.addEventListener('mouseup', () => {
+        if (isDragging) {
+          isDragging = false;
+          element.style.cursor = 'grab';
+          element.style.zIndex = '';
+          this.drag.onDrop?.(element);
+        }
+      });
+    },
+
+    // 导出配置
+    getConfig() {
+      return {
+        shortcuts: { ...this.shortcuts, callbacks: {} },
+        gestures: { ...this.gestures, callbacks: {} },
+        drag: { ...this.drag },
+      };
+    },
+
+    // 加载配置
+    loadConfig(config) {
+      if (config.shortcuts) {
+        this.shortcuts = { ...this.shortcuts, ...config.shortcuts };
+      }
+      if (config.gestures) {
+        this.gestures = { ...this.gestures, ...config.gestures };
+      }
+      if (config.drag) {
+        this.drag = { ...this.drag, ...config.drag };
+      }
+    },
+  };
+
+  // ==========================================
+  // 4. 个性化体验系统
+  // ==========================================
+  const PersonalizationEngine = {
+    // 主题配置
+    themes: {
+      light: {
+        name: '浅色',
+        background: '#f9fafb',
+        surface: '#ffffff',
+        text: '#111827',
+        textSecondary: '#6b7280',
+        primary: '#22c55e',
+        primaryText: '#ffffff',
+        border: '#e5e7eb',
+        shadow: '0 1px 3px rgba(0,0,0,0.1)',
+      },
+      dark: {
+        name: '深色',
+        background: '#111827',
+        surface: '#1f2937',
+        text: '#f9fafb',
+        textSecondary: '#9ca3af',
+        primary: '#22c55e',
+        primaryText: '#ffffff',
+        border: '#374151',
+        shadow: '0 1px 3px rgba(0,0,0,0.3)',
+      },
+      eyeCare: {
+        name: '护眼',
+        background: '#faf4e8',
+        surface: '#fdf8ef',
+        text: '#4a4a4a',
+        textSecondary: '#7a7a7a',
+        primary: '#7cb342',
+        primaryText: '#ffffff',
+        border: '#e0d8c8',
+        shadow: '0 1px 3px rgba(0,0,0,0.08)',
+      },
+      midnight: {
+        name: '午夜蓝',
+        background: '#0f172a',
+        surface: '#1e293b',
+        text: '#e2e8f0',
+        textSecondary: '#94a3b8',
+        primary: '#38bdf8',
+        primaryText: '#ffffff',
+        border: '#334155',
+        shadow: '0 1px 3px rgba(0,0,0,0.4)',
+      },
+    },
+
+    // 字体大小选项
+    fontSizes: {
+      small: { name: '小', scale: 0.875, lineHeight: 1.5 },
+      medium: { name: '中', scale: 1, lineHeight: 1.6 },
+      large: { name: '大', scale: 1.125, lineHeight: 1.7 },
+      xlarge: { name: '特大', scale: 1.25, lineHeight: 1.8 },
+    },
+
+    // 显示密度选项
+    densities: {
+      compact: { name: '紧凑', padding: 12, spacing: 8, borderRadius: 6 },
+      comfortable: { name: '舒适', padding: 16, spacing: 12, borderRadius: 8 },
+      spacious: { name: '宽松', padding: 24, spacing: 16, borderRadius: 12 },
+    },
+
+    // 当前配置
+    currentConfig: {
+      theme: 'light',
+      fontSize: 'medium',
+      density: 'comfortable',
+      animations: true,
+      soundEnabled: true,
+    },
+
+    // 应用主题
+    applyTheme(themeName) {
+      const theme = this.themes[themeName];
+      if (!theme) return;
+
+      const root = document.documentElement;
+      root.style.setProperty('--bg-primary', theme.background);
+      root.style.setProperty('--bg-surface', theme.surface);
+      root.style.setProperty('--text-primary', theme.text);
+      root.style.setProperty('--text-secondary', theme.textSecondary);
+      root.style.setProperty('--color-primary', theme.primary);
+      root.style.setProperty('--color-primary-text', theme.primaryText);
+      root.style.setProperty('--border-color', theme.border);
+      root.style.setProperty('--shadow', theme.shadow);
+
+      // 应用到 body
+      document.body.style.background = theme.background;
+      document.body.style.color = theme.text;
+
+      this.currentConfig.theme = themeName;
+      this.saveConfig();
+    },
+
+    // 应用字体大小
+    applyFontSize(sizeName) {
+      const size = this.fontSizes[sizeName];
+      if (!size) return;
+
+      const root = document.documentElement;
+      root.style.fontSize = `${size.scale * 16}px`;
+      root.style.lineHeight = size.lineHeight;
+
+      this.currentConfig.fontSize = sizeName;
+      this.saveConfig();
+    },
+
+    // 应用显示密度
+    applyDensity(densityName) {
+      const density = this.densities[densityName];
+      if (!density) return;
+
+      const root = document.documentElement;
+      root.style.setProperty('--spacing-sm', `${density.padding / 2}px`);
+      root.style.setProperty('--spacing-md', `${density.padding}px`);
+      root.style.setProperty('--spacing-lg', `${density.padding * 1.5}px`);
+      root.style.setProperty('--spacing-xl', `${density.padding * 2}px`);
+      root.style.setProperty('--border-radius', `${density.borderRadius}px`);
+
+      this.currentConfig.density = densityName;
+      this.saveConfig();
+    },
+
+    // 保存配置到本地存储
+    saveConfig() {
+      localStorage.setItem('plantStudyConfig', JSON.stringify(this.currentConfig));
+    },
+
+    // 加载配置
+    loadConfig() {
+      const saved = localStorage.getItem('plantStudyConfig');
+      if (saved) {
+        this.currentConfig = { ...this.currentConfig, ...JSON.parse(saved) };
+      }
+      return this.currentConfig;
+    },
+
+    // 恢复配置
+    restoreConfig() {
+      const config = this.loadConfig();
+      this.applyTheme(config.theme);
+      this.applyFontSize(config.fontSize);
+      this.applyDensity(config.density);
+    },
+  };
+
+  // ==========================================
+  // 5. 性能体验系统
+  // ==========================================
+  const PerformanceEngine = {
+    // 配置参数
+    config: {
+      enableLazyLoading: true,
+      enableVirtualScrolling: true,
+      enableServiceWorker: true,
+      cacheSize: 50,
+    },
+
+    // 缓存管理
+    cache: new Map(),
+
+    // 懒加载图片
+    initLazyLoading() {
+      if (!this.config.enableLazyLoading) return;
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            const img = entry.target;
+            if (img.dataset.src) {
+              img.src = img.dataset.src;
+              img.removeAttribute('data-src');
+              observer.unobserve(img);
+            }
+          }
+        });
+      }, { rootMargin: '100px' });
+
+      document.querySelectorAll('img[data-src]').forEach(img => {
+        observer.observe(img);
+      });
+    },
+
+    // 虚拟滚动
+    virtualScroll: {
+      // 创建虚拟滚动列表
+      create(container, items, renderItem, options = {}) {
+        const { itemHeight = 50, overscan = 5 } = options;
+        const visibleCount = Math.ceil(container.clientHeight / itemHeight);
+        const totalHeight = items.length * itemHeight;
+
+        container.style.overflow = 'auto';
+        container.style.position = 'relative';
+
+        const content = document.createElement('div');
+        content.style.height = totalHeight + 'px';
+        content.style.position = 'relative';
+        container.appendChild(content);
+
+        let startIndex = 0;
+
+        const render = () => {
+          const scrollTop = container.scrollTop;
+          startIndex = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+          const endIndex = Math.min(items.length, startIndex + visibleCount + overscan * 2);
+
+          content.innerHTML = '';
+          for (let i = startIndex; i < endIndex; i++) {
+            const el = renderItem(items[i], i);
+            el.style.position = 'absolute';
+            el.style.top = i * itemHeight + 'px';
+            el.style.height = itemHeight + 'px';
+            content.appendChild(el);
+          }
+        };
+
+        container.addEventListener('scroll', render);
+        render();
+
+        return { update: render, destroy: () => container.removeEventListener('scroll', render) };
+      },
+    },
+
+    // 缓存管理
+    addToCache(key, value) {
+      if (this.cache.size >= this.config.cacheSize) {
+        // 删除最早的缓存
+        const firstKey = this.cache.keys().next().value;
+        this.cache.delete(firstKey);
+      }
+      this.cache.set(key, value);
+    },
+
+    getFromCache(key) {
+      return this.cache.get(key);
+    },
+
+    clearCache() {
+      this.cache.clear();
+    },
+
+    // 页面预加载
+    preloadPage(url) {
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = url;
+      document.head.appendChild(link);
+    },
+
+    // 服务工作者注册
+    async initServiceWorker() {
+      if (!this.config.enableServiceWorker || !('serviceWorker' in navigator)) return;
+
+      try {
+        const registration = await navigator.serviceWorker.register('/sw.js');
+        console.log('Service Worker registered:', registration.scope);
+      } catch (error) {
+        console.error('Service Worker registration failed:', error);
+      }
+    },
+
+    // 防抖函数
+    debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        clearTimeout(timeout);
+        timeout = setTimeout(() => func.apply(this, args), wait);
+      };
+    },
+
+    // 节流函数
+    throttle(func, limit) {
+      let inThrottle;
+      return function(...args) {
+        if (!inThrottle) {
+          func.apply(this, args);
+          inThrottle = true;
+          setTimeout(() => inThrottle = false, limit);
+        }
+      };
+    },
+
+    // 性能监控
+    monitor: {
+      // 测量函数执行时间
+      measure(name, fn) {
+        const start = performance.now();
+        const result = fn();
+        const end = performance.now();
+        console.log(`${name}: ${(end - start).toFixed(2)}ms`);
+        return result;
+      },
+
+      // 监控页面加载时间
+      observePageLoad() {
+        window.addEventListener('load', () => {
+          const timing = performance.getEntriesByType('navigation')[0];
+          console.log('Page Load Timing:', {
+            domContentLoaded: timing.domContentLoadedEventEnd - timing.startTime,
+            loadComplete: timing.loadEventEnd - timing.startTime,
+            firstPaint: performance.getEntriesByName('first-paint')[0]?.startTime,
+            firstContentfulPaint: performance.getEntriesByName('first-contentful-paint')[0]?.startTime,
+          });
+        });
+      },
+    },
+  };
+
+  // ==========================================
+  // 主入口：体验增强管理器
+  // ==========================================
+  const ExperienceManager = {
+    // 初始化所有系统
+    init() {
+      console.log('ExperienceEnhancer 初始化中...');
+
+      // 注入视觉样式
+      VisualEngine.injectStyles();
+
+      // 初始化交互系统
+      InteractionEngine.initShortcuts();
+      InteractionEngine.initGestures();
+
+      // 恢复个性化配置
+      PersonalizationEngine.restoreConfig();
+
+      // 初始化性能优化
+      PerformanceEngine.initLazyLoading();
+      PerformanceEngine.monitor.observePageLoad();
+
+      // 加载保存的配置
+      this.loadAllConfig();
+
+      console.log('ExperienceEnhancer 初始化完成');
+    },
+
+    // 加载所有配置
+    loadAllConfig() {
+      const saved = localStorage.getItem('expConfig');
+      if (saved) {
+        const config = JSON.parse(saved);
+        AudioEngine.loadConfig(config.audio || {});
+        InteractionEngine.loadConfig(config.interaction || {});
+      }
+    },
+
+    // 保存所有配置
+    saveAllConfig() {
+      const config = {
+        audio: AudioEngine.getConfig(),
+        interaction: InteractionEngine.getConfig(),
+      };
+      localStorage.setItem('expConfig', JSON.stringify(config));
+    },
+
+    // 导出所有引擎
+    visual: VisualEngine,
+    audio: AudioEngine,
+    interaction: InteractionEngine,
+    personalization: PersonalizationEngine,
+    performance: PerformanceEngine,
+  };
+
+  return ExperienceManager;
+})();
+
+// 自动初始化
+if (typeof window !== 'undefined') {
+  window.ExperienceEnhancer = ExperienceEnhancer;
+}
+
+    // ============================================================
+    // Plant Biology App
+    // ============================================================
+
+    function app() {
+      return {
+        // Navigation
+        currentPage: 'dashboard',
+
+        // Dashboard Stats
+        totalQuestions: 0,
+        correctAnswers: 0,
+        wrongCount: 0,
+        studyTime: 0,
+        overallAccuracy: 0,
+
+        // Practice State
+        practiceType: 'all',
+        currentQuestion: null,
+        questionNumber: 0,
+        questionsInSession: 10,
+        optionSubmitted: false,
+        selectedOption: -1,
+        showExplanation: false,
+        judgeAnswer: '',
+        judgeSubmitted: false,
+        correctionAnswer: '',
+        shortAnswer: '',
+        nounAnswer: '',
+        shortSubmitted: false,
+
+        // Weak Points
+        weakTopics: [],
+        topicStats: {},
+
+        // Study Plan
+        studyPlan: {
+          priority1: '名词解释和简答题 - 这是最高分值部分，重点掌握核心概念和答题框架',
+          priority2: '选择题和判断改错 - 需要精准记忆细节知识点',
+          priority3: '图解题和填空题 - 重点记忆结构和过程'
+        },
+
+        // Review State
+        reviewTab: 'flash',
+        flashcardIndex: 0,
+        flashcardFlipped: false,
+        flashcards: [],
+
+        // Mistakes
+        mistakes: [],
+
+        // Exam Pattern
+        examTypes: [
+          { name: '名词解释', score: 10, count: '5题', difficulty: '中', mastery: 0 },
+          { name: '填空题', score: 10, count: '10空', difficulty: '中', mastery: 0 },
+          { name: '选择题', score: 20, count: '10题', difficulty: '低', mastery: 0 },
+          { name: '判断改错', score: 10, count: '5题', difficulty: '中', mastery: 0 },
+          { name: '图解题', score: 10, count: '1-2题', difficulty: '高', mastery: 0 },
+          { name: '简答题', score: 30, count: '5-6题', difficulty: '高', mastery: 0 },
+          { name: '材料分析', score: 10, count: '1-2题', difficulty: '高', mastery: 0 }
+        ],
+
+        // Noun Terms
+        nounTerms: [
+          '胞间连丝', '纹孔', '周皮', '分生组织', '维管组织', '厚壁组织', '厚角组织',
+          '维管形成层', '年轮', '后含物', '完全花', '完全叶', '异面叶', '等面叶',
+          '真果', '假果', '个体发育', '系统发育', '双名命名法', '种（species）',
+          '颈卵器', '世代交替', '侵填体'
+        ],
+        nounDefinitions: {
+          '胞间连丝': '穿过细胞壁连接相邻细胞原生质体的细小管状结构，由质膜和连丝微管组成，允许小分子和部分大分子通过，构成共质体运输途径。',
+          '纹孔': '初生壁上较薄的区域，有利于细胞间物质交换。包括单纹孔和具缘纹孔两种类型。',
+          '周皮': '次生保护组织，由木栓层、木栓形成层和栓内层组成，代替表皮起保护作用。',
+          '分生组织': '具有持续或周期性分裂能力的细胞群，按位置分为顶端分生组织、侧生分生组织和居间分生组织。',
+          '维管组织': '由木质部和韧皮部组成的输导组织，木质部输导水分和无机盐，韧皮部输导有机物。',
+          '厚壁组织': '细胞壁均匀增厚（木质化），细胞成熟后死亡，起支持作用，包括纤维和石细胞。',
+          '厚角组织': '细胞壁在角隅处增厚（初生壁性质），细胞为活细胞，起支持作用，如芹菜茎棱处。',
+          '维管形成层': '侧生分生组织，向内产生次生木质部，向外产生次生韧皮部，使茎加粗。',
+          '年轮': '维管形成层季节性活动产生的次生木质部，因季节不同而形成的同心圆环，一轮代表一年。',
+          '后含物': '细胞代谢产物的总称，包括储藏物质（淀粉粒、蛋白质、脂肪）、无机结晶（草酸钙结晶）和次生代谢物（单宁、色素、生物碱）。',
+          '完全花': '具有花萼、花冠、雄蕊和雌蕊四部分的花。',
+          '完全叶': '具有叶片、叶柄和托叶三部分的叶。',
+          '异面叶': '叶肉分化为栅栏组织和海绵组织，上下表面形态结构不同的叶。',
+          '等面叶': '叶肉不分化，上下表面形态结构相似的叶，如夹竹桃叶。',
+          '真果': '仅由子房发育而成的果实，如桃、杏。',
+          '假果': '除子房外还有花托、花萼等其他部分参与形成的果实，如苹果、梨。',
+          '个体发育': '指生物从受精卵开始到成体为止的发育过程。',
+          '系统发育': '指生物类群在历史上的演变和发展过程。',
+          '双名命名法': '林奈创立的命名系统，用两个拉丁词给物种命名，第一个是属名（首字母大写），第二个是种加词。',
+          '种（species）': '生物分类的基本单位，指一群能够相互交配并产生可育后代的自然群体，与其他群体在生殖上隔离。',
+          '颈卵器': '苔藓和蕨类植物的雌性生殖器官，呈烧瓶状，内含卵细胞。',
+          '世代交替': '植物生活史中孢子体（二倍体）和配子体（单倍体）世代交替出现的现象。',
+          '侵填体': '射线薄壁细胞通过纹孔侵入导管或管胞腔内形成的堵塞结构，常见于心材。'
+        },
+        expandedTerm: -1,
+
+        // Short Questions
+        shortQuestions: [
+          {
+            question: '什么是细胞的生长、分化、脱分化及再分化？',
+            answer: '<strong>细胞生长</strong>：细胞体积和重量增加的过程，主要表现为液泡的扩大和细胞壁的延展。<br><br><strong>细胞分化</strong>：在个体发育中，由一个或一种细胞增殖产生的后代，在形态、结构和生理功能上发生稳定性差异的过程。细胞分化是基因选择性表达的结果。<br><br><strong>脱分化</strong>：已经分化的细胞，经过诱导后，失去其特有的结构和功能，转变成未分化细胞的过程。如形成层细胞的活动。<br><br><strong>再分化</strong>：脱分化后形成的愈伤组织细胞，重新分化成具有特定结构和功能的细胞或组织的过程。'
+          },
+          {
+            question: '木质部和韧皮部有什么区别？',
+            answer: '<strong>木质部（Xylem）</strong>：<br>- 位置：位于茎的内部<br>- 组成：导管、管胞、木纤维、木薄壁细胞<br>- 细胞特点：导管和管胞为死细胞，细胞壁木质化<br>- 功能：输导水分和无机盐（自下而上）<br>- 次生代谢：含单宁、生物碱等<br><br><strong>韧皮部（Phloem）</strong>：<br>- 位置：位于茎的外侧<br>- 组成：筛管、伴胞、韧皮纤维、韧皮薄壁细胞<br>- 细胞特点：筛管和伴胞为活细胞<br>- 功能：输导有机物（主要是糖类，双向运输）<br>- 次生代谢：含少量单宁'
+          },
+          {
+            question: '植物根内皮层结构有什么特点？具有什么意义？',
+            answer: '<strong>结构特点</strong>：<br>1. 位于皮层最内层，排列紧密<br>2. 细胞壁上有凯氏带（Casparian strip）增厚，位于径向壁和横向壁上<br>3. 凯氏带由木质素和木栓质组成，具有不透水性<br>4. 单子叶植物老根内皮层细胞常发生马氏带增厚（五面或六面加厚）<br><br><strong>意义</strong>：<br>1. 凯氏带阻断了质外体途径，迫使水分和溶质必须经过共质体途径（通过质膜）才能进入中柱<br>2. 实现了对物质吸收的选择性控制，相当于一道生理屏障<br>3. 保证了植物对矿质元素的选择性吸收'
+          },
+          {
+            question: '比较双子叶植物根、茎初生结构的异同。',
+            answer: '<strong>相同点</strong>：<br>1. 都具有表皮、皮层、维管柱三部分<br>2. 维管束都由初生木质部和初生韧皮部组成<br>3. 都有髓或无髓的结构<br><br><strong>不同点</strong>：<br><strong>根</strong>：<br>- 表皮：具有根毛，无角质层<br>- 皮层：厚，有内皮层和凯氏带<br>- 维管柱：初生木质部和初生韧皮部相间排列，呈辐射状<br>- 木质部：外始式发育（原生木质部在外，后生木质部在内）<br>- 形成层：发生在初生木质部和初生韧皮部之间<br><br><strong>茎</strong>：<br>- 表皮：有角质层，无根毛<br>- 皮层：较薄，无凯氏带<br>- 维管束：初生木质部和初生韧皮部并列排列，外韧维管束<br>- 木质部：内始式发育（原生木质部在内，后生木质部在外）<br>- 形成层：发生在维管束内（束中形成层）'
+          },
+          {
+            question: '比较双子叶植物和单子叶植物幼茎结构的异同。',
+            answer: '<strong>相同点</strong>：<br>1. 都有表皮、基本组织和维管束<br>2. 都具有输导组织（木质部和韧皮部）<br><br><strong>不同点</strong>：<br><strong>双子叶植物</strong>：<br>- 维管束：排列成环状，具有束中形成层，为无限维管束<br>- 皮层和髓：明显，可区分<br>- 维管柱：有维管柱鞘<br>- 次生生长：多数可进行次生生长<br><br><strong>单子叶植物</strong>：<br>- 维管束：散生分布，无形成层，为有限维管束<br>- 皮层和髓：无明显界限，为基本组织<br>- 维管柱：无维管柱鞘<br>- 次生生长：一般无次生生长<br>- 厚壁组织：维管束外围常有厚壁组织组成的维管束鞘'
+          },
+          {
+            question: '温带地区多年生木本植物茎结构有什么特点？',
+            answer: '<strong>主要特点</strong>：<br>1. <strong>周皮发达</strong>：表皮已脱落，由木栓层、木栓形成层和栓内层组成的周皮代替保护功能<br>2. <strong>次生木质部（木材）发达</strong>：<br>   - 明显的年轮结构（早材和晚材）<br>   - 心材和边材分化<br>   - 导管、管胞、木纤维、木薄壁细胞组成<br>3. <strong>维管形成层活动有季节性</strong>：春季活动旺盛（早材），夏季减缓（晚材），冬季停止，形成年轮<br>4. <strong>次生韧皮部</strong>：位于树皮内侧，有筛管、伴胞等<br>5. <strong>射线系统发达</strong>：木射线和韧皮射线负责径向运输<br>6. <strong>皮层和初生韧皮部被挤压</strong>：因次生生长而逐渐消失<br>7. <strong>侵填体常见</strong>：心材导管常被侵填体堵塞'
+          },
+          {
+            question: '如何区别叶的上下表皮？',
+            answer: '<strong>异面叶的上下表皮区别</strong>：<br><br><strong>上表皮</strong>：<br>1. 角质层较厚<br>2. 气孔器数量较少<br>3. 位置朝向光源<br>4. 保护作用更强<br>5. 叶肉栅栏组织紧邻其下<br><br><strong>下表皮</strong>：<br>1. 角质层较薄<br>2. 气孔器数量较多（通常2-3倍于上表皮）<br>3. 位于背光面<br>4. 海绵组织紧邻其上<br>5. 有利于气体交换和蒸腾作用的调控<br><br><strong>鉴别方法</strong>：<br>- 观察气孔密度（撕取表皮装片观察）<br>- 角质层厚度（显微镜观察切片）<br>- 位置关系（根据叶肉组织判断）'
+          },
+          {
+            question: '举例说旱生叶和水生叶的特征。',
+            answer: '<strong>旱生叶特征</strong>（以夹竹桃为例）：<br>1. 叶片小而厚，革质<br>2. 角质层厚，表皮细胞壁厚<br>3. 气孔器下陷（位于气孔窝内）<br>4. 栅栏组织发达，多层<br>5. 海绵组织少<br>6. 有复表皮<br>7. 常有储水组织<br>8. 机械组织发达<br>意义：减少蒸腾，保持水分<br><br><strong>水生叶特征</strong>（以金鱼藻为例）：<br>1. 叶片薄而柔软<br>2. 角质层薄或无<br>3. 气孔器退化或无<br>4. 叶肉组织分化不明显（无栅栏和海绵之分）<br>5. 通气组织发达<br>6. 机械组织不发达<br>7. 叶脉简化<br>意义：适应水中环境，增加气体交换面积'
+          },
+          {
+            question: '什么是同功器官和同源器官？请举例说明。',
+            answer: '<strong>同功器官（Analogous organs）</strong>：<br>- 定义：形态和功能相似，但来源和结构不同的器官<br>- 形成原因：趋同进化（适应相似环境）<br>- 举例：<br>  • 豌豆的卷须（叶变态）与葡萄的卷须（茎变态）<br>  • 仙人掌的刺（叶变态）与皂荚的刺（茎变态）<br>  • 马铃薯的块茎（茎变态）与甘薯的块根（根变态）<br><br><strong>同源器官（Homologous organs）</strong>：<br>- 定义：来源和结构相同，但形态和功能不同的器官<br>- 形成原因：适应不同功能的特化<br>- 举例：<br>  • 豌豆的叶卷须（叶）与大豆的羽状复叶（叶）<br>  • 莲的根状茎（茎）与竹的竹鞭（茎）<br>  • 萝卜的肉质直根（根）与胡萝卜的肉质直根（根）'
+          },
+          {
+            question: '雄蕊有哪些主要类型？举例说明。',
+            answer: '<strong>雄蕊的主要类型</strong>：<br><br>1. <strong>聚药雄蕊</strong>：花药聚合，花丝分离<br>   - 举例：菊科植物（向日葵、蒲公英）<br><br>2. <strong>单体雄蕊</strong>：所有花丝合生成筒状<br>   - 举例：锦葵科（棉花、木槿）、豆科（紫藤）<br><br>3. <strong>二体雄蕊</strong>：9条花丝合生，1条分离<br>   - 举例：豆科蝶形花亚科（大豆、豌豆）<br><br>4. <strong>多体雄蕊</strong>：花丝分成多束<br>   - 举例：金丝桃科（金丝桃）、某些大戟科植物<br><br>5. <strong>二强雄蕊</strong>：4枚雄蕊，2长2短<br>   - 举例：唇形科（薄荷、益母草）、玄参科<br><br>6. <strong>四强雄蕊</strong>：6枚雄蕊，4长2短<br>   - 举例：十字花科（油菜、白菜）<br><br>7. <strong>冠生雄蕊</strong>：花丝着生在花冠上<br>   - 举例：菊科、桔梗科'
+          },
+          {
+            question: '雌蕊有哪些类型？举例说明。',
+            answer: '<strong>按心皮数目分类</strong>：<br>1. <strong>单雌蕊</strong>：由一个心皮组成<br>   - 举例：大豆、桃、梨<br><br>2. <strong>离生雌蕊</strong>：多个心皮独立，每个形成一个雌蕊<br>   - 举例：草莓（多数离生雌蕊在膨大的花托上）、莲、玉兰<br><br>3. <strong>合生雌蕊</strong>：多个心皮合生<br>   - 举例：番茄（2心皮）、烟草（2心皮）、苹果（5心皮）<br><br><strong>按子房位置分类</strong>：<br>1. <strong>子房上位</strong>：子房仅底部与花托相连<br>   - 举例：桃、油菜、百合<br><br>2. <strong>子房下位</strong>：子房与花托完全愈合<br>   - 举例：苹果、黄瓜、胡萝卜<br><br>3. <strong>子房半下位</strong>：子房下半部与花托愈合<br>   - 举例：蔷薇科某些植物、报春花科<br><br><strong>按心皮数目分类</strong>：<br>1. <strong>单心皮雌蕊</strong>：1个心皮<br>2. <strong>二心皮雌蕊</strong>：2个心皮<br>3. <strong>多心皮雌蕊</strong>：3个及以上心皮'
+          },
+          {
+            question: '表解花粉粒和成熟胚囊从造孢细胞开始的发育过程。',
+            answer: '<strong>花粉粒发育过程</strong>：<br>造孢细胞 → 花粉母细胞（小孢子母细胞，2n）→ 减数分裂 → 四分体（4个小孢子，n）→ 花粉粒（雄配子体，含营养细胞和生殖细胞）→ 花粉管（精子在此形成）<br><br><strong>成熟胚囊发育过程</strong>：<br>造孢细胞 → 大孢子母细胞（2n）→ 减数分裂 → 四分体（4个大孢子，n，其中3个退化）→ 功能大孢子（n）→ 有丝分裂3次 → 成熟胚囊（7细胞8核）：<br>- 卵细胞（1个）<br>- 助细胞（2个）<br>- 中央细胞（2个极核）<br>- 反足细胞（3个）<br><br><strong>双受精</strong>：花粉管进入胚囊后，一个精子与卵细胞结合形成受精卵（2n，发育成胚），另一个精子与极核结合形成初生胚乳核（3n，发育成胚乳）。'
+          },
+          {
+            question: '简述双受精过程及其意义。',
+            answer: '<strong>双受精过程</strong>：<br>1. 花粉粒落在柱头上，吸水萌发产生花粉管<br>2. 花粉管沿花柱向下生长，进入子房<br>3. 花粉管通过珠孔进入胚珠，到达胚囊<br>4. 花粉管末端破裂，释放两个精子<br>5. <strong>第一个精子</strong>与卵细胞结合 → 受精卵（2n）<br>6. <strong>第二个精子</strong>与中央细胞的两个极核结合 → 初生胚乳核（3n）<br>7. 受精卵发育成胚，初生胚乳核发育成胚乳<br><br><strong>双受精的意义</strong>：<br>1. <strong>恢复二倍体</strong>：保证物种遗传的稳定性<br>2. <strong>胚乳为三倍体</strong>：含有父母本双方遗传物质，为胚的发育提供营养<br>3. <strong>增强后代生活力</strong>：父母本遗传物质结合，产生新的变异<br>4. <strong>进化优势</strong>：被子植物特有的现象，是其进化成功的重要原因之一<br>5. <strong>筛选机制</strong>：选择最优良的配子结合，提高后代质量'
+          },
+          {
+            question: '简述种子和果实的形成过程。',
+            answer: '<strong>种子形成过程</strong>：<br>1. <strong>受精</strong>：双受精后形成受精卵和初生胚乳核<br>2. <strong>胚的发育</strong>：受精卵 → 胚（胚根、胚轴、胚芽、子叶）<br>3. <strong>胚乳的发育</strong>：初生胚乳核 → 胚乳（储存养分）<br>4. <strong>种皮的形成</strong>：珠被 → 种皮（保护胚和胚乳）<br>5. <strong>种子成熟</strong>：胚发育完全，养分积累，种子脱水进入休眠<br><br><strong>果实形成过程</strong>：<br>1. <strong>子房壁发育</strong>：子房壁 → 果皮（外果皮、中果皮、内果皮）<br>2. <strong>真果</strong>：仅子房发育（如桃、杏）<br>3. <strong>假果</strong>：子房 + 花托等参与（如苹果、梨）<br>4. <strong>果实类型</strong>：<br>   - 单果：一朵花一个雌蕊形成（番茄、桃）<br>   - 聚合果：一朵花多个离生雌蕊形成（草莓、莲）<br>   - 聚花果：整个花序形成（菠萝、桑葚）<br>5. <strong>果实成熟</strong>：果皮膨大、变色、软化，种子成熟'
+          },
+          {
+            question: '什么是真果和假果？请举例说明。',
+            answer: '<strong>真果（True fruit）</strong>：<br>- 定义：仅由子房发育而成的果实<br>- 果皮来源：完全来自子房壁<br>- 特点：果实形态与子房形态基本一致<br>- 举例：<br>  • 桃：外果皮（皮）、中果皮（肉）、内果皮（核壳）均来自子房壁<br>  • 杏、梅、李<br>  • 番茄、茄子<br>  • 大豆、小麦（颖果）<br><br><strong>假果（False fruit / Accessory fruit）</strong>：<br>- 定义：除子房外还有其他部分参与形成的果实<br>- 果皮来源：子房壁 + 花托、花萼等<br>- 特点：果实形态与子房形态差异大<br>- 举例：<br>  • 苹果：食用部分主要为膨大的花托，子房壁形成果心<br>  • 梨：食用部分为膨大的花托<br>  • 草莓：食用部分为膨大的花托，瘦果（真正果实）附着在表面<br>  • 无花果：花序轴参与形成'
+          },
+          {
+            question: '什么是单果、聚合果和聚花果？',
+            answer: '<strong>单果（Simple fruit）</strong>：<br>- 定义：一朵花中仅有一个雌蕊（单雌蕊或合生雌蕊）形成的果实<br>- 特点：一个果实由一朵花形成<br>- 举例：<br>  • 肉质果：桃、杏、葡萄、番茄<br>  • 干果：花生、芝麻、小麦（颖果）、棉花（蒴果）<br><br><strong>聚合果（Aggregate fruit）</strong>：<br>- 定义：一朵花中多个离生雌蕊共同形成的果实<br>- 特点：许多小果聚生在膨大的花托上<br>- 举例：<br>  • 草莓：瘦果聚生在膨大的花托上<br>  • 莲：莲蓬由多数小坚果聚生<br>  • 覆盆子、黑莓：核果聚生<br><br><strong>聚花果（Multiple fruit / Collective fruit）</strong>：<br>- 定义：整个花序形成的果实<br>- 特点：由整个花序发育而成<br>- 举例：<br>  • 菠萝：由整个花序形成<br>  • 桑葚：由整个花序形成<br>  • 无花果：由隐头花序形成<br>  • 凤梨科植物'
+          },
+          {
+            question: '简述并表解被子植物的生活史过程。',
+            answer: '<strong>被子植物生活史</strong>：<br><br>1. <strong>孢子体阶段（2n）</strong>：<br>   种子萌发 → 幼苗 → 成株（根、茎、叶、花）<br><br>2. <strong>配子体形成</strong>：<br>   花药中：小孢子母细胞(2n) → 减数分裂 → 小孢子(n) → 雄配子体（花粉粒，含精子）<br>   胚珠中：大孢子母细胞(2n) → 减数分裂 → 大孢子(n) → 雌配子体（胚囊，含卵细胞）<br><br>3. <strong>受精</strong>：<br>   花粉管将精子送入胚囊 → 双受精<br>   精子 + 卵细胞 → 受精卵(2n)<br>   精子 + 极核 → 初生胚乳核(3n)<br><br>4. <strong>胚和种子形成</strong>：<br>   受精卵 → 胚(2n)（新一代孢子体）<br>   初生胚乳核 → 胚乳(3n)<br>   珠被 → 种皮<br>   子房壁 → 果皮<br><br>5. <strong>种子传播与萌发</strong>：<br>   果实成熟 → 种子传播 → 萌发 → 新的孢子体<br><br><strong>表解</strong>：<br>孢子体(2n) → 孢子母细胞(2n) → [减数分裂] → 孢子(n) → 配子体(n) → 配子(n) → [受精] → 合子(2n) → 孢子体(2n)'
+          },
+          {
+            question: '苔藓、蕨类、裸子和被子植物门各有什么特征？代表的植物有哪些？',
+            answer: '<strong>苔藓植物门</strong>：<br>- 特征：①多为矮小草本；②有茎叶分化，无真根（假根）；③无维管组织；④配子体发达，孢子体退化；⑤受精需要水；⑥生活在阴湿环境<br>- 代表：葫芦藓、地钱、泥炭藓<br><br><strong>蕨类植物门</strong>：<br>- 特征：①有根、茎、叶分化；②有维管组织（原始的维管植物）；③孢子体发达，配子体退化（原叶体）；④孢子繁殖；⑤受精仍需要水<br>- 代表：肾蕨、铁线蕨、卷柏、水韭、问荆<br><br><strong>裸子植物门</strong>：<br>- 特征：①木本为主；②有维管组织；③种子裸露，无果皮包被；④多为常绿乔木；⑤花单性，无真正花被；⑥受精不需要水<br>- 代表：松、杉、柏、银杏、苏铁、麻黄<br><br><strong>被子植物门</strong>：<br>- 特征：①最高等的植物类群；②有真正的花和果实；③种子有果皮包被；④有双受精现象；⑤维管组织发达；⑥适应性最强<br>- 代表：桃、菊、禾本科（水稻、小麦）、豆类等绝大多数植物'
+          },
+          {
+            question: '为什么被子植物门是最进化的植物类群？',
+            answer: '<strong>被子植物的进化优势</strong>：<br><br>1. <strong>繁殖结构先进</strong>：<br>   - 有真正的花（花萼、花冠、雄蕊、雌蕊）<br>   - 传粉方式多样化（风媒、虫媒、鸟媒等）<br>   - 双受精现象，胚乳为3n，营养更丰富<br><br>2. <strong>种子保护完善</strong>：<br>   - 种子有果皮包被，受到保护<br>   - 果实多样化，有利于种子传播<br><br>3. <strong>维管组织发达</strong>：<br>   - 导管宽大，输导效率高<br>   - 木质部和韧皮部结构完善<br><br>4. <strong>高度适应陆地</strong>：<br>   - 受精过程完全摆脱水的限制<br>   - 花粉管直达胚珠<br>   - 配子体极度简化<br><br>5. **生活史特点**：<br>   - 孢子体高度发达，占主导地位<br>   - 配子体极度简化（仅几个细胞）<br>   - 有利于遗传信息的稳定传递<br><br>6. **多样性和适应性**：<br>   - 种类最多（约30万种）<br>   - 形态和生态多样性极高<br>   - 占据各种生态环境<br><br>7. **与动物的协同进化**：<br>   - 与传粉昆虫形成互利关系<br>   - 果实吸引动物传播种子'
+          },
+          {
+            question: '植物系统演化过程有什么特点？',
+            answer: '<strong>植物系统演化的主要趋势</strong>：<br><br>1. <strong>形态结构</strong>：<br>   - 从简单到复杂（单细胞 → 多细胞 → 组织 → 器官）<br>   - 从无分化到有分化（营养体 → 根茎叶分化）<br>   - 从水生到陆生<br><br>2. <strong>维管组织</strong>：<br>   - 从无到有（苔藓无 → 蕨类有原始维管组织 → 种子植物发达）<br>   - 从简单到复杂（管胞 → 导管）<br><br>3. <strong>繁殖</strong>：<br>   - 从孢子繁殖到种子繁殖<br>   - 从配子体占优势到孢子体占优势<br>   - 从受精需要水到摆脱水的限制<br>   - 从无花到有真正的花<br><br>4. <strong>配子体</strong>：<br>   - 逐渐简化（苔藓配子体占优 → 蕨类孢子体占优 → 被子植物配子体仅几个细胞）<br><br>5. **适应性**：<br>   - 从阴湿环境到各种环境<br>   - 从低等到高等，从简单到复杂<br><br>6. **具体演化路线**：<br>   藻类 → 苔藓（侧支）→ 蕨类 → 种子蕨（已灭绝）→ 裸子植物 → 被子植物<br><br>7. **演化动力**：<br>   - 自然选择<br>   - 环境变化<br>   - 基因突变和重组<br>   - 协同进化'
+          },
+          {
+            question: '被子植物的两个纲双子叶植物纲和单子叶植物纲有什么区别？',
+            answer: '<strong>双子叶植物纲（Dicotyledoneae）</strong>：<br>1. 种子有2片子叶<br>2. 胚根发育出主根，直根系发达<br>3. 茎维管束排列成环状，有形成层，可次生生长<br>4. 叶为网状脉<br>5. 花基数通常为4或5<br>6. 通常无胚乳（或有但较少）<br>7. 乔木、灌木、草本都有<br>8. 代表：菊科、蔷薇科、豆科、十字花科、葫芦科等<br><br><strong>单子叶植物纲（Monocotyledoneae）</strong>：<br>1. 种子只有1片子叶<br>2. 胚根发育出不定根，须根系<br>3. 茎维管束散生，无形成层，无次生生长<br>4. 叶为平行脉<br>5. 花基数通常为3<br>6. 有胚乳<br>7. 多为草本<br>8. 代表：禾本科（水稻、小麦）、百合科、兰科、天南星科等<br><br><strong>主要区别总结</strong>：<br>子叶数、根系、茎维管束、叶脉、花基数、胚乳有无'
+          },
+          {
+            question: '木兰科、葫芦科、十字花科、蔷薇科、豆科、菊科、禾本科、百合科、兰科各有什么特征？代表的植物有哪些？',
+            answer: '<strong>木兰科</strong>：<br>特征：①木本；②单叶互生；③花两性，辐射对称；④花被3基数；⑤雄蕊多数，螺旋状排列；⑥雌蕊多数，离生<br>代表：玉兰、荷花玉兰、鹅掌楸<br><br><strong>葫芦科</strong>：<br>特征：①草质藤本，有卷须；②单叶互生；③花单性，雌雄同株或异株；④花冠5裂；⑤子房下位<br>代表：黄瓜、南瓜、西瓜、冬瓜<br><br><strong>十字花科</strong>：<br>特征：①草本；②叶互生；③花两性，十字形花冠；④四强雄蕊；⑤角果<br>代表：油菜、白菜、萝卜、芥菜<br><br><strong>蔷薇科</strong>：<br>特征：①木本或草本；②叶互生；③花两性，辐射对称；④花基数5；⑤雄蕊多数；⑥有托叶<br>代表：桃、梨、苹果、月季、草莓<br><br><strong>豆科</strong>：<br>特征：①草本、灌木或乔木；②叶多为复叶；③花两性，两侧对称；④蝶形花冠；⑤荚果<br>代表：大豆、花生、豌豆、紫藤<br><br><strong>菊科</strong>：<br>特征：①草本；②头状花序，有总苞；③花冠筒状或舌状；④聚药雄蕊；⑤瘦果<br>代表：向日葵、菊花、蒲公英、莴苣<br><br><strong>禾本科</strong>：<br>特征：①草本；②茎有节和节间；③叶二列互生；④花小，穗状花序；⑤颖果<br>代表：水稻、小麦、玉米、竹<br><br><strong>百合科</strong>：<br>特征：①多年生草本；②花两性；③花被6片（3基数）；④雄蕊6；⑤子房3室<br>代表：百合、洋葱、大蒜、黄花菜<br><br><strong>兰科</strong>：<br>特征：①多年生草本；②花两侧对称；③有唇瓣；④雄蕊1-2个；⑤种子极小<br>代表：兰花、石斛、天麻'
+          },
+          {
+            question: '蔷薇科、豆科、菊科各有哪些亚科？每个亚科各自有什么特点？各亚科代表的植物有哪些？',
+            answer: '<strong>蔷薇科（Rosaceae）亚科</strong>：<br><br>1. <strong>蔷薇亚科</strong>：聚合瘦果，有副萼<br>   代表：草莓、蔷薇、悬钩子<br><br>2. <strong>苹果亚科</strong>：梨果，子房下位<br>   代表：苹果、梨、山楂<br><br>3. <strong>李亚科</strong>：核果，子房上位<br>   代表：桃、杏、李、樱桃<br><br>4. <strong>绣线菊亚科</strong>：蓇葖果，无托叶<br>   代表：绣线菊、珍珠梅<br><br><strong>豆科（Leguminosae）亚科</strong>：<br><br>1. <strong>含羞草亚科</strong>：花辐射对称，头状花序<br>   代表：合欢、含羞草、紫荆<br><br>2. <strong>云实亚科</strong>：花两侧对称，假蝶形花冠<br>   代表：紫荆、皂荚、决明<br><br>3. <strong>蝶形花亚科</strong>：蝶形花冠，二体雄蕊<br>   代表：大豆、花生、豌豆、紫藤<br><br><strong>菊科（Asteraceae）亚科</strong>：<br><br>1. <strong>管状花亚科</strong>：头状花序全为管状花，或边花舌状、中心管状<br>   代表：向日葵、菊花、艾蒿<br><br>2. <strong>舌状花亚科</strong>：头状花序全为舌状花，有乳汁<br>   代表：蒲公英、莴苣、苦菜'
+          }
+        ],
+        expandedShort: -1,
+        masteredShorts: [],
+
+        // Key Points for Speed Reference
+        keyPoints: [
+          { topic: '细胞壁层次', key: '胞间层(果胶) → 初生壁(纤维素+半纤维素+果胶) → 次生壁(纤维素+木质素)', score: '2-3分' },
+          { topic: '质体类型', key: '叶绿体(光合作用)、有色体(花果呈色)、白色体(储存)，三者可相互转化', score: '2分' },
+          { topic: '线粒体结构', key: '双层膜，内膜向内折叠形成嵴，增大表面积，是有氧呼吸主要场所', score: '2分' },
+          { topic: '凯氏带', key: '根内皮层径向壁和横向壁增厚，木质化+木栓化，阻断质外体途径', score: '3分' },
+          { topic: '根茎初生结构', key: '根：初生木质部和韧皮部相间排列，辐射状；茎：并列排列，外韧维管束', score: '4分' },
+          { topic: '双受精', key: '一个精子+卵细胞→受精卵(2n)，另一个精子+极核→初生胚乳核(3n)', score: '3分' },
+          { topic: '年轮形成', key: '维管形成层季节性活动，春季早材(细胞大壁薄)、秋季晚材(细胞小壁厚)', score: '2分' },
+          { topic: '同源器官', key: '来源相同，功能不同；如豌豆叶卷须与大豆羽状复叶', score: '2分' },
+          { topic: '同功器官', key: '功能相同，来源不同；如豌豆叶卷须与葡萄茎卷须', score: '2分' },
+          { topic: '真果vs假果', key: '真果仅子房发育(桃)；假果有花托参与(苹果、梨)', score: '2分' },
+          { topic: '种子形成', key: '受精卵→胚，初生胚乳核→胚乳，珠被→种皮', score: '2分' },
+          { topic: '单果/聚合果/聚花果', key: '单果：1花1雌蕊(桃)；聚合果：1花多雌蕊(草莓)；聚花果：整个花序(菠萝)', score: '2分' },
+          { topic: '被子植物特征', key: '有花和果实，种子有果皮包被，双受精，维管组织发达，适应性强', score: '3分' },
+          { topic: '双单子叶区别', key: '双子叶：2子叶、直根系、环状维管束、网状脉、花基数4-5；单子叶：1子叶、须根系、散生维管束、平行脉、花基数3', score: '3分' }
+        ],
+
+        // Flashcards Data
+        flashcardsData: [
+          { front: '胞间连丝的结构和功能？', back: '穿过细胞壁的管状结构，由质膜和连丝微管组成。连接相邻细胞原生质体，允许小分子通过，构成共质体运输途径。' },
+          { front: '凯氏带的意义？', back: '阻断质外体途径，迫使水分和溶质必须经过共质体途径（质膜），实现物质吸收的选择性控制。' },
+          { front: '三种质体的区别？', back: '叶绿体：含叶绿素，光合作用。有色体：含类胡萝卜素，花果呈色。白色体：无色素，储存淀粉/脂类/蛋白质。' },
+          { front: '双受精过程？', back: '一个精子+卵细胞→受精卵(2n)，发育成胚。另一个精子+2个极核→初生胚乳核(3n)，发育成胚乳。' },
+          { front: '根茎初生结构的异同？', back: '相同：都有表皮、皮层、维管柱。不同：根的初生木质部和韧皮部相间排列，外始式；茎的并列排列，内始式。' },
+          { front: '什么是年轮？', back: '维管形成层季节性活动，春季早材(细胞大壁薄色浅)、秋季晚材(细胞小壁厚色深)，一轮代表一年。' },
+          { front: '同源vs同功器官？', back: '同源：来源相同功能不同(豌豆叶卷须vs大豆羽状复叶)。同功：功能相同来源不同(豌豆叶卷须vs葡萄茎卷须)。' },
+          { front: '真果和假果的区别？', back: '真果：仅子房发育(桃、杏)。假果：子房+花托等参与(苹果、梨、草莓)。' },
+          { front: '被子植物是最进化的类群？', back: '有真正的花和果实，种子有果皮保护，双受精，维管组织发达，受精摆脱水限制，适应性最强。' },
+          { front: '双子叶vs单子叶植物？', back: '双子叶：2子叶、直根系、环状维管束、网状脉、花基数4-5。单子叶：1子叶、须根系、散生维管束、平行脉、花基数3。' }
+        ],
+
+        // Initialize
+        init() {
+          // Initialize Experience Enhancer
+          if (typeof ExperienceEnhancer !== 'undefined') {
+            ExperienceEnhancer.init();
+          }
+
+          // Load saved data
+          this.loadData();
+
+          // Initialize flashcards
+          this.flashcards = [...this.flashcardsData];
+
+          // Initialize chart when on dashboard
+          this.$nextTick(() => {
+            if (this.currentPage === 'dashboard') {
+              this.initChart();
+            }
+          });
+
+          // Watch page changes to init chart
+          this.$watch('currentPage', (val) => {
+            if (val === 'dashboard') {
+              this.$nextTick(() => this.initChart());
+            }
+          });
+        },
+
+        // Load/Save Data
+        loadData() {
+          const saved = localStorage.getItem('botany_sprint_data');
+          if (saved) {
+            const data = JSON.parse(saved);
+            this.totalQuestions = data.totalQuestions || 0;
+            this.correctAnswers = data.correctAnswers || 0;
+            this.wrongCount = data.wrongCount || 0;
+            this.studyTime = data.studyTime || 0;
+            this.topicStats = data.topicStats || {};
+            this.mistakes = data.mistakes || [];
+            this.masteredTerms = data.masteredTerms || [];
+            this.masteredShorts = data.masteredShorts || [];
+            this.overallAccuracy = this.totalQuestions > 0 ? Math.round((this.correctAnswers / this.totalQuestions) * 100) : 0;
+          }
+        },
+
+        saveData() {
+          localStorage.setItem('botany_sprint_data', JSON.stringify({
+            totalQuestions: this.totalQuestions,
+            correctAnswers: this.correctAnswers,
+            wrongCount: this.wrongCount,
+            studyTime: this.studyTime,
+            topicStats: this.topicStats,
+            mistakes: this.mistakes,
+            masteredTerms: this.masteredTerms,
+            masteredShorts: this.masteredShorts
+          }));
+        },
+
+        // Chart
+        initChart() {
+          const ctx = document.getElementById('performanceChart');
+          if (!ctx) return;
+
+          // Destroy existing chart
+          if (this.chart) {
+            this.chart.destroy();
+          }
+
+          this.chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+              labels: ['选择题', '名词解释', '填空题', '判断改错', '简答题', '图解题'],
+              datasets: [{
+                label: '掌握度 %',
+                data: this.examTypes.slice(0, 6).map(t => t.mastery),
+                backgroundColor: [
+                  'rgba(59, 130, 246, 0.5)',
+                  'rgba(34, 197, 94, 0.5)',
+                  'rgba(234, 179, 8, 0.5)',
+                  'rgba(168, 85, 247, 0.5)',
+                  'rgba(239, 68, 68, 0.5)',
+                  'rgba(20, 184, 166, 0.5)'
+                ],
+                borderColor: [
+                  'rgba(59, 130, 246, 1)',
+                  'rgba(34, 197, 94, 1)',
+                  'rgba(234, 179, 8, 1)',
+                  'rgba(168, 85, 247, 1)',
+                  'rgba(239, 68, 68, 1)',
+                  'rgba(20, 184, 166, 1)'
+                ],
+                borderWidth: 2
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                y: {
+                  beginAtZero: true,
+                  max: 100,
+                  ticks: {
+                    callback: function(value) {
+                      return value + '%';
+                    }
+                  }
+                }
+              },
+              plugins: {
+                legend: {
+                  display: false
+                }
+              }
+            }
+          });
+        },
+
+        // Practice Methods
+        generateQuestion() {
+          // Generate a random question based on type
+          const types = ['选择题', '名词解释', '填空题', '判断改错', '简答题', '图解题'];
+          const type = this.practiceType === 'all' ? types[Math.floor(Math.random() * types.length)] : this.practiceType;
+
+          let question = null;
+
+          // Simple question bank (expand as needed)
+          const questions = {
+            '选择题': [
+              {
+                question: '细胞壁由外到内的三层结构依次是？',
+                options: ['初生壁、次生壁、胞间层', '胞间层、初生壁、次生壁', '次生壁、胞间层、初生壁', '胞间层、次生壁、初生壁'],
+                correct: 1,
+                explanation: '细胞壁由外到内依次为：胞间层（中层）→ 初生壁 → 次生壁。胞间层由果胶质组成，初生壁由纤维素、半纤维素和果胶组成，次生壁由纤维素和木质素组成。',
+                chapter: '第一章'
+              },
+              {
+                question: '双受精过程中，两个精子分别与什么结合？',
+                options: ['卵细胞和助细胞', '卵细胞和极核', '极核和反足细胞', '助细胞和卵细胞'],
+                correct: 1,
+                explanation: '双受精：一个精子与卵细胞结合形成受精卵(2n)，另一个精子与中央细胞的两个极核结合形成初生胚乳核(3n)。',
+                chapter: '第九章'
+              },
+              {
+                question: '根的初生木质部发育方式是？',
+                options: ['内始式', '外始式', '侧向式', '放射式'],
+                correct: 1,
+                explanation: '根的初生木质部为外始式发育，即原生木质部在外，后生木质部在内，由外向内逐渐分化成熟。',
+                chapter: '第四章'
+              },
+              {
+                question: '凯氏带位于根的哪个部位？',
+                options: ['皮层', '内皮层', '中柱鞘', '表皮'],
+                correct: 1,
+                explanation: '凯氏带位于根的内皮层细胞的径向壁和横向壁上，由木质素和木栓质组成，具有不透水性。',
+                chapter: '第四章'
+              },
+              {
+                question: '双子叶植物茎的初生维管束排列方式是？',
+                options: ['散生', '环状', '辐射状', '并列'],
+                correct: 1,
+                explanation: '双子叶植物茎的初生维管束排列成环状，这是与单子叶植物（维管束散生）的重要区别。',
+                chapter: '第五章'
+              }
+            ],
+            '名词解释': [
+              {
+                question: '请解释"胞间连丝"的概念。',
+                explanation: '胞间连丝是穿过细胞壁连接相邻细胞原生质体的细小管状结构，由质膜和连丝微管组成。它允许小分子（水、离子、代谢物）和部分大分子直接在相邻细胞间传递，构成共质体运输途径。',
+                chapter: '第一章'
+              },
+              {
+                question: '请解释"凯氏带"的概念。',
+                explanation: '凯氏带是根内皮层细胞的径向壁和横向壁上木质素和木栓质的带状增厚。它阻断了质外体途径，迫使水分和溶质必须经过共质体途径才能进入中柱，实现物质吸收的选择性控制。',
+                chapter: '第四章'
+              },
+              {
+                question: '请解释"双受精"的概念。',
+                explanation: '双受精是被子植物特有的受精现象。花粉管进入胚囊后释放两个精子，一个与卵细胞结合形成受精卵（2n，发育成胚），另一个与极核结合形成初生胚乳核（3n，发育成胚乳）。',
+                chapter: '第九章'
+              }
+            ],
+            '填空题': [
+              {
+                question: '细胞壁由外到内分为____、____和____三层。',
+                text: '细胞壁由外到内分为{0}、{1}和{2}三层。',
+                answers: ['胞间层', '初生壁', '次生壁'],
+                explanation: '细胞壁三层结构：胞间层（果胶质）→ 初生壁（纤维素+半纤维素+果胶）→ 次生壁（纤维素+木质素）。',
+                chapter: '第一章'
+              },
+              {
+                question: '被子植物的双受精过程中，一个精子与____结合形成受精卵，另一个精子与____结合形成初生胚乳核。',
+                text: '被子植物的双受精过程中，一个精子与{0}结合形成受精卵，另一个精子与{1}结合形成初生胚乳核。',
+                answers: ['卵细胞', '极核'],
+                explanation: '双受精：精子+卵细胞→受精卵(2n)，精子+极核→初生胚乳核(3n)。',
+                chapter: '第九章'
+              }
+            ],
+            '判断改错': [
+              {
+                question: '双子叶植物茎的初生木质部发育方式为外始式。（判断并改错）',
+                correct: false,
+                correction: '双子叶植物茎的初生木质部发育方式为内始式。根的初生木质部才是外始式。',
+                explanation: '茎的初生木质部为内始式发育（原生木质部在内，后生木质部在外），根的初生木质部为外始式发育。',
+                chapter: '第五章'
+              },
+              {
+                question: '凯氏带位于根的皮层细胞中，具有选择透性。（判断并改错）',
+                correct: false,
+                correction: '凯氏带位于根的内皮层细胞中，不是皮层。且凯氏带是由木质素和木栓质组成，不具有选择透性，而是完全不透水。',
+                explanation: '凯氏带位于内皮层（皮层最内层），由木质素和木栓质组成，具有不透水性，而非选择透性。',
+                chapter: '第四章'
+              }
+            ],
+            '简答题': [
+              {
+                question: '什么是细胞的生长、分化、脱分化及再分化？',
+                explanation: '<strong>细胞生长</strong>：细胞体积和重量增加的过程。<br><strong>细胞分化</strong>：细胞在形态、结构和功能上发生稳定性差异的过程，是基因选择性表达的结果。<br><strong>脱分化</strong>：已分化细胞失去特有结构和功能，转变为未分化细胞的过程。<br><strong>再分化</strong>：脱分化后的细胞重新分化成具有特定结构和功能的细胞的过程。',
+                chapter: '第一章'
+              },
+              {
+                question: '木质部和韧皮部有什么区别？',
+                explanation: '<strong>木质部</strong>：位于茎内部，由导管、管胞、木纤维等组成，细胞壁木质化（死细胞），输导水分和无机盐（自下而上）。<br><strong>韧皮部</strong>：位于茎外侧，由筛管、伴胞、韧皮纤维等组成，活细胞，输导有机物（双向运输）。',
+                chapter: '第五章'
+              }
+            ],
+            '图解题': [
+              {
+                question: '请画出或描述根的初生结构示意图，并标注各部分名称。',
+                explanation: '从外到内依次为：表皮 → 皮层（外皮层、皮层薄壁细胞、内皮层+凯氏带）→ 维管柱（中柱鞘、初生木质部、初生韧皮部、髓）。初生木质部和初生韧皮部相间排列，呈辐射状。',
+                chapter: '第四章'
+              }
+            ]
+          };
+
+          const questionBank = questions[type] || questions['选择题'];
+          question = questionBank[Math.floor(Math.random() * questionBank.length)];
+          question.type = type;
+
+          this.currentQuestion = question;
+          this.questionNumber++;
+          this.optionSubmitted = false;
+          this.selectedOption = -1;
+          this.showExplanation = false;
+          this.judgeAnswer = '';
+          this.judgeSubmitted = false;
+          this.correctionAnswer = '';
+          this.shortAnswer = '';
+          this.nounAnswer = '';
+          this.shortSubmitted = false;
+        },
+
+        selectOption(index) {
+          if (!this.optionSubmitted) {
+            this.selectedOption = index;
+            if (typeof ExperienceEnhancer !== 'undefined') {
+              ExperienceEnhancer.audio.play('click');
+            }
+          }
+        },
+
+        submitAnswer() {
+          const q = this.currentQuestion;
+          if (!q) return;
+
+          let isCorrect = false;
+
+          if (q.type === '选择题') {
+            this.optionSubmitted = true;
+            isCorrect = this.selectedOption === q.correct;
+          } else if (q.type === '判断改错') {
+            this.judgeSubmitted = true;
+            isCorrect = this.judgeAnswer === (q.correct ? '正确' : '错误');
+          } else if (q.type === '填空题') {
+            this.shortSubmitted = true;
+            isCorrect = true; // Simplified
+          } else {
+            this.shortSubmitted = true;
+            isCorrect = true; // Manual grading for short answers
+          }
+
+          // Update stats
+          this.totalQuestions++;
+          if (isCorrect) {
+            this.correctAnswers++;
+          } else {
+            this.wrongCount++;
+            // Add to mistakes
+            this.mistakes.push({
+              type: q.type,
+              question: q.question,
+              userAnswer: q.type === '选择题' ? q.options[this.selectedOption] : (this.shortAnswer || this.nounAnswer || this.judgeAnswer),
+              correctAnswer: q.type === '选择题' ? q.options[q.correct] : q.explanation.substring(0, 100) + '...'
+            });
+          }
+
+          this.overallAccuracy = Math.round((this.correctAnswers / this.totalQuestions) * 100);
+          this.showExplanation = true;
+
+          // Experience Enhancer feedback
+          if (typeof ExperienceEnhancer !== 'undefined') {
+            if (isCorrect) {
+              ExperienceEnhancer.audio.play('correct');
+              var el = document.querySelector('.question-card');
+              if (el) ExperienceEnhancer.visual.feedback.success(el);
+            } else {
+              ExperienceEnhancer.audio.play('error');
+              var el = document.querySelector('.question-card');
+              if (el) ExperienceEnhancer.visual.feedback.error(el);
+            }
+          }
+
+          // Update topic stats
+          const topic = q.chapter || '未知';
+          if (!this.topicStats[topic]) {
+            this.topicStats[topic] = { correct: 0, total: 0 };
+          }
+          this.topicStats[topic].total++;
+          if (isCorrect) this.topicStats[topic].correct++;
+
+          this.saveData();
+        },
+
+        nextQuestion() {
+          this.generateQuestion();
+          if (typeof ExperienceEnhancer !== 'undefined') {
+            ExperienceEnhancer.audio.play('click');
+          }
+        },
+
+        // Weak Points Analysis
+        analyzeWeakPoints() {
+          this.weakTopics = [];
+          for (let topic in this.topicStats) {
+            const stat = this.topicStats[topic];
+            const accuracy = Math.round((stat.correct / stat.total) * 100);
+            if (accuracy < 70) {
+              this.weakTopics.push({
+                name: topic,
+                accuracy: accuracy,
+                errors: stat.total - stat.correct,
+                priority: stat.total - stat.correct
+              });
+            }
+          }
+          this.weakTopics.sort((a, b) => b.priority - a.priority);
+        },
+
+        getWeakestType() {
+          if (this.weakTopics.length > 0) {
+            return this.weakTopics[0].name;
+          }
+          return null;
+        },
+
+        practiceTopic(topic) {
+          this.practiceType = 'all';
+          this.currentPage = 'practice';
+          this.generateQuestion();
+        },
+
+        // Flashcards
+        flipFlashcard() {
+          this.flashcardFlipped = !this.flashcardFlipped;
+          if (typeof ExperienceEnhancer !== 'undefined') {
+            ExperienceEnhancer.audio.play('flip');
+          }
+        },
+
+        nextFlashcard() {
+          this.flashcardIndex = (this.flashcardIndex + 1) % this.flashcards.length;
+          this.flashcardFlipped = false;
+        },
+
+        prevFlashcard() {
+          this.flashcardIndex = (this.flashcardIndex - 1 + this.flashcards.length) % this.flashcards.length;
+          this.flashcardFlipped = false;
+        },
+
+        // Noun Terms
+        toggleTerm(index) {
+          this.expandedTerm = this.expandedTerm === index ? -1 : index;
+        },
+
+        toggleShortAnswer(index) {
+          this.expandedShort = this.expandedShort === index ? -1 : index;
+        },
+
+        // Mistakes
+        clearMistakes() {
+          if (confirm('确定要清空所有错题记录吗？')) {
+            this.mistakes = [];
+            this.saveData();
+          }
+        },
+
+        removeMistake(index) {
+          this.mistakes.splice(index, 1);
+          this.saveData();
+        }
+      };
+    }
+  </script>
+</body>
+</html>
