@@ -1,0 +1,1226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>植物学期末速通</title>
+  <style>
+    /* ===== Reset & Base ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #059669;
+      --primary-hover: #047857;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #64748b;
+      --correct: #10b981;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow-md: 0 4px 6px rgba(0,0,0,.07), 0 2px 4px rgba(0,0,0,.05);
+      --shadow-lg: 0 10px 25px rgba(0,0,0,.1), 0 6px 10px rgba(0,0,0,.06);
+      --font-body: -apple-system, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-heading: Georgia, 'Noto Serif SC', 'Songti SC', serif;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ===== Navigation ===== */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #059669 0%, #047857 50%, #065f46 100%);
+      box-shadow: var(--shadow-md);
+      padding: 0 1rem;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      height: 56px;
+      gap: 0.25rem;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-brand {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      margin-right: 1.5rem;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .nav-brand span {
+      font-size: 0.75rem;
+      font-weight: 400;
+      opacity: 0.8;
+      margin-left: 0.4rem;
+      font-family: var(--font-body);
+    }
+
+    .nav-link {
+      color: rgba(255,255,255,.78);
+      text-decoration: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(255,255,255,.15);
+    }
+
+    .nav-link.active {
+      color: #fff;
+      background: rgba(255,255,255,.22);
+      box-shadow: 0 1px 4px rgba(0,0,0,.15);
+    }
+
+    /* ===== Container ===== */
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem;
+    }
+
+    /* ===== Utility ===== */
+    .flex { display: flex; }
+    .flex-wrap { flex-wrap: wrap; }
+    .flex-col { flex-direction: column; }
+    .items-center { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .justify-center { justify-content: center; }
+    .gap-1 { gap: 0.5rem; }
+    .gap-2 { gap: 1rem; }
+    .gap-3 { gap: 1.5rem; }
+    .text-center { text-align: center; }
+    .text-secondary { color: var(--text-secondary); }
+    .text-sm { font-size: 0.85rem; }
+    .text-lg { font-size: 1.15rem; }
+    .text-xl { font-size: 1.4rem; }
+    .font-bold { font-weight: 700; }
+    .font-heading { font-family: var(--font-heading); }
+    .mt-1 { margin-top: 0.5rem; }
+    .mt-2 { margin-top: 1rem; }
+    .mt-3 { margin-top: 1.5rem; }
+    .mb-1 { margin-bottom: 0.5rem; }
+    .mb-2 { margin-bottom: 1rem; }
+    .mb-3 { margin-bottom: 1.5rem; }
+    .w-full { width: 100%; }
+    .hidden { display: none !important; }
+    .mx-auto { margin-left: auto; margin-right: auto; }
+
+    /* ===== Card ===== */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    /* ===== Grid ===== */
+    .grid {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+    @media (max-width: 768px) {
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Stat Card ===== */
+    .stat-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow 0.2s, transform 0.2s;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      border-radius: var(--radius) 0 0 var(--radius);
+    }
+
+    .stat-card:nth-child(1)::before { background: var(--primary); }
+    .stat-card:nth-child(2)::before { background: #3b82f6; }
+    .stat-card:nth-child(3)::before { background: var(--warning); }
+    .stat-card:nth-child(4)::before { background: #8b5cf6; }
+
+    .stat-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      position: absolute;
+      right: 1rem;
+      top: 50%;
+      transform: translateY(-50%);
+      opacity: 0.12;
+    }
+
+    /* ===== Buttons ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.2rem;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      line-height: 1.4;
+      font-family: inherit;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-secondary {
+      background: #f1f5f9;
+      color: var(--text);
+      border: 1px solid #e2e8f0;
+    }
+    .btn-secondary:hover { background: #e2e8f0; }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+    .btn-outline:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-sm { padding: 0.35rem 0.8rem; font-size: 0.8rem; border-radius: 6px; }
+    .btn-lg { padding: 0.75rem 1.8rem; font-size: 1rem; border-radius: 10px; }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .btn:disabled, .btn[disabled] {
+      opacity: 0.5;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* ===== Tags & Badges ===== */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .tag:hover { background: #d1fae5; }
+
+    .tag.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .badge-choice { background: #dbeafe; color: #1e40af; }
+    .badge-tf { background: #fce7f3; color: #9d174d; }
+    .badge-fill { background: #fef3c7; color: #92400e; }
+    .badge-essay { background: #e0e7ff; color: #3730a3; }
+    .badge-mastered { background: #d1fae5; color: #065f46; }
+    .badge-unmastered { background: #fee2e2; color: #991b1b; }
+
+    /* ===== Options ===== */
+    .option {
+      display: block;
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1.1rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 10px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.92rem;
+      line-height: 1.5;
+      transition: all 0.2s ease;
+      margin-bottom: 0.5rem;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .option:hover:not(.correct):not(.wrong):not(:disabled) {
+      border-color: var(--primary);
+      background: #f0fdf4;
+      transform: translateX(4px);
+    }
+
+    .option.selected {
+      border-color: var(--primary);
+      background: #ecfdf5;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    .option.correct {
+      border-color: var(--correct);
+      background: #ecfdf5;
+      animation: pop-correct 0.4s ease;
+    }
+
+    .option.correct::after {
+      content: '✓';
+      float: right;
+      color: var(--correct);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .option.wrong {
+      border-color: var(--error);
+      background: #fef2f2;
+      animation: shake 0.4s ease;
+    }
+
+    .option.wrong::after {
+      content: '✗';
+      float: right;
+      color: var(--error);
+      font-weight: 700;
+      font-size: 1.1rem;
+    }
+
+    .option:disabled { cursor: default; }
+
+    @keyframes pop-correct {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .option-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-right: 0.7rem;
+      flex-shrink: 0;
+      transition: all 0.2s;
+    }
+
+    .option.selected .option-label {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .option.correct .option-label {
+      background: var(--correct);
+      color: #fff;
+    }
+
+    .option.wrong .option-label {
+      background: var(--error);
+      color: #fff;
+    }
+
+    /* ===== Flashcard ===== */
+    .flashcard-wrapper {
+      perspective: 1200px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .flashcard {
+      position: relative;
+      width: 100%;
+      min-height: 320px;
+      cursor: pointer;
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .flashcard.flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flashcard-front, .flashcard-back {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+
+    .flashcard-front {
+      background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+      border: 2px solid #a7f3d0;
+    }
+
+    .flashcard-front h3 {
+      font-family: var(--font-heading);
+      font-size: 1.35rem;
+      color: var(--primary-hover);
+      margin-bottom: 0.5rem;
+    }
+
+    .flashcard-front p {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+    }
+
+    .flashcard-back {
+      background: linear-gradient(135deg, #fff 0%, #f8fafc 100%);
+      border: 2px solid #e2e8f0;
+      transform: rotateY(180deg);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      overflow-y: auto;
+    }
+
+    .flashcard-hint {
+      position: absolute;
+      bottom: 1rem;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      opacity: 0.7;
+    }
+
+    /* ===== Progress Bar ===== */
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--primary) 0%, #34d399 100%);
+      transition: width 0.4s ease;
+    }
+
+    /* ===== Accordion ===== */
+    .accordion {
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 0.75rem;
+      background: var(--card-bg);
+      transition: box-shadow 0.2s;
+    }
+
+    .accordion:hover {
+      box-shadow: var(--shadow);
+    }
+
+    .accordion-header {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 1.25rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: left;
+      font-family: inherit;
+      line-height: 1.5;
+      gap: 0.75rem;
+      transition: background 0.2s;
+    }
+
+    .accordion-header:hover {
+      background: #f8fafc;
+    }
+
+    .accordion-arrow {
+      flex-shrink: 0;
+      width: 20px;
+      height: 20px;
+      transition: transform 0.3s ease;
+      color: var(--text-secondary);
+    }
+
+    .accordion.open .accordion-arrow {
+      transform: rotate(180deg);
+    }
+
+    .accordion-body {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s ease, padding 0.35s ease;
+      padding: 0 1.25rem;
+    }
+
+    .accordion.open .accordion-body {
+      max-height: 800px;
+      padding: 0 1.25rem 1.25rem;
+    }
+
+    .accordion-body-inner {
+      padding-top: 0.75rem;
+      border-top: 1px solid #f1f5f9;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: #334155;
+    }
+
+    /* ===== Reference Table ===== */
+    .ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .ref-table thead {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    }
+
+    .ref-table th {
+      padding: 0.75rem 1rem;
+      color: #fff;
+      font-weight: 600;
+      text-align: left;
+      font-size: 0.82rem;
+      letter-spacing: 0.02em;
+    }
+
+    .ref-table td {
+      padding: 0.7rem 1rem;
+      border-bottom: 1px solid #f1f5f9;
+      color: var(--text);
+      vertical-align: top;
+    }
+
+    .ref-table tbody tr:hover {
+      background: #f0fdf4;
+    }
+
+    .ref-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* ===== Modal ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      animation: fade-in 0.2s ease;
+    }
+
+    .modal {
+      background: var(--card-bg);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      max-width: 440px;
+      width: 100%;
+      padding: 2rem;
+      text-align: center;
+      animation: slide-up 0.3s ease;
+    }
+
+    .modal-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .modal h2 {
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .modal p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-stats {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .modal-stat-item {
+      text-align: center;
+    }
+
+    .modal-stat-item .num {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .modal-stat-item .label {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ===== Empty State ===== */
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1.5rem;
+      color: var(--text-secondary);
+    }
+
+    .empty-state-icon {
+      font-size: 3.5rem;
+      margin-bottom: 0.75rem;
+      opacity: 0.5;
+    }
+
+    .empty-state h3 {
+      font-size: 1.1rem;
+      color: var(--text);
+      margin-bottom: 0.4rem;
+    }
+
+    .empty-state p {
+      font-size: 0.88rem;
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    /* ===== Analysis / Explanation Box ===== */
+    .analysis-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1.25rem;
+      margin-top: 1rem;
+      animation: fade-in 0.3s ease;
+    }
+
+    .analysis-box h4 {
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      color: var(--primary-hover);
+    }
+
+    .analysis-box p {
+      font-size: 0.88rem;
+      line-height: 1.7;
+      color: #334155;
+    }
+
+    /* ===== Section Title ===== */
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 1.25rem;
+      color: var(--text);
+    }
+
+    /* ===== Quick Entry Buttons ===== */
+    .quick-entry {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .quick-entry .btn {
+      flex: 1;
+      min-width: 140px;
+    }
+
+    /* ===== Chapter Filter Row ===== */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    /* ===== Mastered Toggle ===== */
+    .mastered-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1.5px solid #e2e8f0;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+
+    .mastered-btn:hover { border-color: var(--correct); color: var(--correct); }
+
+    .mastered-btn.is-mastered {
+      background: #ecfdf5;
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 768px) {
+      .nav-inner { gap: 0.1rem; }
+      .nav-brand { font-size: 1rem; margin-right: 0.75rem; }
+      .nav-link { padding: 0.4rem 0.6rem; font-size: 0.82rem; }
+      .container { padding: 1rem 0.75rem; }
+      .stat-value { font-size: 1.4rem; }
+      .flashcard { min-height: 260px; }
+      .flashcard-front, .flashcard-back { padding: 1.5rem; }
+      .flashcard-front h3 { font-size: 1.15rem; }
+      .quick-entry .btn { min-width: 100%; }
+      .ref-table { font-size: 0.8rem; }
+      .ref-table th, .ref-table td { padding: 0.55rem 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== Navigation ===== -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <div class="nav-brand">🌿 植物学期末 <span>速通系统</span></div>
+      <a href="#" class="nav-link" :class="{ active: currentPage === 'overview' }" @click.prevent="currentPage = 'overview'">总览</a>
+      <a href="#" class="nav-link" :class="{ active: currentPage === 'flashcard' }" @click.prevent="currentPage = 'flashcard'">闪卡</a>
+      <a href="#" class="nav-link" :class="{ active: currentPage === 'quiz' }" @click.prevent="currentPage = 'quiz'">刷题</a>
+      <a href="#" class="nav-link" :class="{ active: currentPage === 'essay' }" @click.prevent="currentPage = 'essay'">简答</a>
+      <a href="#" class="nav-link" :class="{ active: currentPage === 'ref' }" @click.prevent="currentPage = 'ref'">速查</a>
+    </div>
+  </nav>
+
+  <!-- ===== Alpine.js App Root ===== -->
+  <div x-data="app()" x-init="init()">
+
+    <!-- ==================== PAGE: 总览 ==================== -->
+    <div class="container" x-show="currentPage === 'overview'" x-cloak>
+      <h2 class="section-title font-heading">学习概览</h2>
+
+      <!-- Stat Cards -->
+      <div class="grid grid-4 mb-3">
+        <div class="stat-card">
+          <div class="stat-label">已练题数</div>
+          <div class="stat-value" x-text="stats.totalPracticed">0</div>
+          <div class="stat-icon">📝</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">正确率</div>
+          <div class="stat-value" x-text="stats.accuracy + '%'">0%</div>
+          <div class="stat-icon">🎯</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">已掌握名词</div>
+          <div class="stat-value" x-text="stats.masteredTerms">0</div>
+          <div class="stat-icon">📖</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">连续天数</div>
+          <div class="stat-value" x-text="stats.streak">0</div>
+          <div class="stat-icon">🔥</div>
+        </div>
+      </div>
+
+      <!-- Quick Entry -->
+      <div class="card">
+        <h3 class="font-heading text-lg mb-2">快速开始</h3>
+        <div class="quick-entry">
+          <button class="btn btn-primary btn-lg" @click="currentPage = 'flashcard'">开始刷闪卡</button>
+          <button class="btn btn-outline btn-lg" @click="currentPage = 'quiz'">模拟刷题</button>
+          <button class="btn btn-secondary btn-lg" @click="currentPage = 'essay'">简答速记</button>
+          <button class="btn btn-secondary btn-lg" @click="currentPage = 'ref'">知识点速查</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: 闪卡 ==================== -->
+    <div class="container" x-show="currentPage === 'flashcard'" x-cloak>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="section-title font-heading" style="margin-bottom:0">名词闪卡</h2>
+        <span class="text-sm text-secondary" x-text="(flashcardIndex + 1) + ' / ' + flashcards.length"></span>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-bar mb-3">
+        <div class="progress-fill" :style="'width:' + ((flashcardIndex + 1) / flashcards.length * 100) + '%'"></div>
+      </div>
+
+      <!-- Flashcard -->
+      <div class="flashcard-wrapper mb-3" x-show="flashcards.length > 0">
+        <div class="flashcard" :class="{ flipped: flashcardFlipped }" @click="flashcardFlipped = !flashcardFlipped">
+          <div class="flashcard-front">
+            <h3 x-text="currentFlashcard.term"></h3>
+            <p x-text="'章节：' + currentFlashcard.chapter"></p>
+            <span class="flashcard-hint">点击翻转查看释义</span>
+          </div>
+          <div class="flashcard-back">
+            <div x-html="currentFlashcard.definition"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" x-show="flashcards.length === 0">
+        <div class="empty-state-icon">📚</div>
+        <h3>暂无闪卡数据</h3>
+        <p>请添加名词术语到闪卡库中</p>
+      </div>
+
+      <!-- Controls -->
+      <div class="flex items-center justify-center gap-2" x-show="flashcards.length > 0">
+        <button class="btn btn-secondary btn-icon" @click="prevFlashcard()" :disabled="flashcardIndex === 0">&#8592;</button>
+        <button class="btn btn-primary" @click="toggleMastered()">
+          <span x-text="currentFlashcard.mastered ? '已掌握 ✓' : '标记掌握'"></span>
+        </button>
+        <button class="btn btn-secondary btn-icon" @click="nextFlashcard()" :disabled="flashcardIndex >= flashcards.length - 1">&#8594;</button>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: 刷题 ==================== -->
+    <div class="container" x-show="currentPage === 'quiz'" x-cloak>
+      <h2 class="section-title font-heading">刷题练习</h2>
+
+      <!-- Chapter Filter -->
+      <div class="filter-row">
+        <button class="tag" :class="{ active: quizFilter === 'all' }" @click="quizFilter = 'all'">全部</button>
+        <template x-for="ch in chapters" :key="ch">
+          <button class="tag" :class="{ active: quizFilter === ch }" @click="quizFilter = ch" x-text="ch"></button>
+        </template>
+      </div>
+
+      <!-- Quiz Card -->
+      <div class="card" x-show="filteredQuiz.length > 0">
+        <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center gap-1">
+            <span class="badge badge-choice" x-show="currentQuestion.type === 'choice'">选择题</span>
+            <span class="badge badge-tf" x-show="currentQuestion.type === 'truefalse'">判断题</span>
+            <span class="badge badge-fill" x-show="currentQuestion.type === 'fill'">填空题</span>
+          </div>
+          <span class="text-sm text-secondary" x-text="(quizIndex + 1) + ' / ' + filteredQuiz.length"></span>
+        </div>
+
+        <p class="text-lg mb-2" style="line-height:1.7" x-text="currentQuestion.question"></p>
+
+        <!-- Options (for choice / truefalse) -->
+        <div x-show="currentQuestion.type === 'choice' || currentQuestion.type === 'truefalse'">
+          <template x-for="(opt, idx) in currentQuestion.options" :key="idx">
+            <button class="option"
+                    :class="{
+                      selected: userAnswer === idx && !quizSubmitted,
+                      correct: quizSubmitted && idx === currentQuestion.answer,
+                      wrong: quizSubmitted && userAnswer === idx && idx !== currentQuestion.answer
+                    }"
+                    @click="selectOption(idx)"
+                    :disabled="quizSubmitted">
+              <span class="option-label" x-text="String.fromCharCode(65 + idx)"></span>
+              <span x-text="opt"></span>
+            </button>
+          </template>
+        </div>
+
+        <!-- Fill input -->
+        <div x-show="currentQuestion.type === 'fill'" class="mb-2">
+          <input type="text" class="btn btn-secondary w-full text-left"
+                 style="cursor:text;text-align:left;padding:0.85rem 1.1rem;font-size:0.92rem;"
+                 placeholder="输入你的答案..."
+                 x-model="userAnswer"
+                 :disabled="quizSubmitted"
+                 @keyup.enter="submitAnswer()">
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex items-center gap-2 mt-2">
+          <button class="btn btn-primary" @click="submitAnswer()" x-show="!quizSubmitted" :disabled="userAnswer === null || userAnswer === ''">提交答案</button>
+          <button class="btn btn-primary" @click="nextQuestion()" x-show="quizSubmitted">
+            <span x-text="quizIndex < filteredQuiz.length - 1 ? '下一题 →' : '查看结果'"></span>
+          </button>
+        </div>
+
+        <!-- Analysis -->
+        <div class="analysis-box" x-show="quizSubmitted && currentQuestion.analysis" x-cloak>
+          <h4>解析</h4>
+          <p x-text="currentQuestion.analysis"></p>
+        </div>
+      </div>
+
+      <!-- Quiz Empty State -->
+      <div class="empty-state" x-show="filteredQuiz.length === 0">
+        <div class="empty-state-icon">📝</div>
+        <h3>暂无题目</h3>
+        <p>该章节下没有题目数据</p>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: 简答 ==================== -->
+    <div class="container" x-show="currentPage === 'essay'" x-cloak>
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="section-title font-heading" style="margin-bottom:0">简答题（23道）</h2>
+        <span class="text-sm text-secondary" x-text="'已掌握 ' + essayMasteredCount + ' / ' + essayQuestions.length"></span>
+      </div>
+
+      <div class="progress-bar mb-3">
+        <div class="progress-fill" :style="'width:' + (essayQuestions.length ? essayMasteredCount / essayQuestions.length * 100 : 0) + '%'"></div>
+      </div>
+
+      <!-- Accordion List -->
+      <template x-for="(q, idx) in essayQuestions" :key="idx">
+        <div class="accordion" :class="{ open: q.open }">
+          <button class="accordion-header" @click="q.open = !q.open">
+            <span class="flex items-center gap-1" style="flex:1;min-width:0">
+              <span class="text-secondary text-sm" x-text="(idx + 1) + '.'" style="flex-shrink:0"></span>
+              <span x-text="q.question" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+            </span>
+            <span class="flex items-center gap-1" style="flex-shrink:0">
+              <span class="badge badge-mastered" x-show="q.mastered">已掌握</span>
+              <svg class="accordion-arrow" viewBox="0 0 20 20" fill="currentColor">
+                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"/>
+              </svg>
+            </span>
+          </button>
+          <div class="accordion-body">
+            <div class="accordion-body-inner">
+              <div x-html="q.answer"></div>
+              <div class="flex justify-between items-center mt-2">
+                <span class="text-sm text-secondary" x-text="'章节：' + q.chapter"></span>
+                <button class="mastered-btn" :class="{ 'is-mastered': q.mastered }" @click="q.mastered = !q.mastered; saveProgress()">
+                  <span x-text="q.mastered ? '已掌握 ✓' : '标记掌握'"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- Essay Empty State -->
+      <div class="empty-state" x-show="essayQuestions.length === 0">
+        <div class="empty-state-icon">💡</div>
+        <h3>暂无简答题</h3>
+        <p>请添加简答题数据</p>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: 速查 ==================== -->
+    <div class="container" x-show="currentPage === 'ref'" x-cloak>
+      <h2 class="section-title font-heading">知识点速查</h2>
+
+      <!-- Chapter filter for ref table -->
+      <div class="filter-row">
+        <button class="tag" :class="{ active: refFilter === 'all' }" @click="refFilter = 'all'">全部</button>
+        <template x-for="ch in refChapters" :key="ch">
+          <button class="tag" :class="{ active: refFilter === ch }" @click="refFilter = ch" x-text="ch"></button>
+        </template>
+      </div>
+
+      <!-- Reference Table -->
+      <div class="card" style="padding:0;overflow:hidden" x-show="filteredRef.length > 0">
+        <div style="overflow-x:auto">
+          <table class="ref-table">
+            <thead>
+              <tr>
+                <th style="width:22%">概念</th>
+                <th style="width:15%">章节</th>
+                <th>核心要点</th>
+              </tr>
+            </thead>
+            <tbody>
+              <template x-for="(item, idx) in filteredRef" :key="idx">
+                <tr>
+                  <td style="font-weight:600" x-text="item.term"></td>
+                  <td><span class="tag" x-text="item.chapter" style="cursor:default;font-size:0.72rem"></span></td>
+                  <td x-text="item.summary"></td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ref Empty State -->
+      <div class="empty-state" x-show="filteredRef.length === 0">
+        <div class="empty-state-icon">📋</div>
+        <h3>暂无速查数据</h3>
+        <p>请添加知识点到速查表中</p>
+      </div>
+    </div>
+
+    <!-- ==================== Modal: 答题结果 ==================== -->
+    <div class="modal-overlay" x-show="showResultModal" x-cloak @click.self="showResultModal = false" x-transition:enter="transition ease-out duration-200" x-transition:leave="transition ease-in duration-150">
+      <div class="modal">
+        <div class="modal-icon" x-text="resultScore >= 80 ? '🎉' : resultScore >= 60 ? '💪' : '📖'"></div>
+        <h2 x-text="resultScore >= 80 ? '表现优秀！' : resultScore >= 60 ? '继续加油！' : '还需努力'"></h2>
+        <p>本轮刷题已完成</p>
+        <div class="modal-stats">
+          <div class="modal-stat-item">
+            <div class="num" x-text="resultCorrect"></div>
+            <div class="label">答对</div>
+          </div>
+          <div class="modal-stat-item">
+            <div class="num" x-text="resultTotal"></div>
+            <div class="label">总题数</div>
+          </div>
+          <div class="modal-stat-item">
+            <div class="num" x-text="resultScore + '%'"></div>
+            <div class="label">正确率</div>
+          </div>
+        </div>
+        <div class="flex gap-2 justify-center">
+          <button class="btn btn-primary" @click="showResultModal = false; restartQuiz()">再来一轮</button>
+          <button class="btn btn-secondary" @click="showResultModal = false; currentPage = 'overview'">返回总览</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end Alpine root -->
+
+  <!-- ===== Alpine.js ===== -->
+  <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+  <script>
+    function app() {
+      return {
+        // ---- Navigation ----
+        currentPage: 'overview',
+
+        // ---- Stats ----
+        stats: {
+          totalPracticed: 0,
+          accuracy: 0,
+          masteredTerms: 0,
+          streak: 0,
+        },
+
+        // ---- Chapters ----
+        chapters: [],
+        refChapters: [],
+
+        // ---- Flashcards ----
+        flashcards: [],
+        flashcardIndex: 0,
+        flashcardFlipped: false,
+        get currentFlashcard() {
+          return this.flashcards[this.flashcardIndex] || { term: '', definition: '', chapter: '', mastered: false };
+        },
+
+        // ---- Quiz ----
+        quizQuestions: [],
+        quizFilter: 'all',
+        quizIndex: 0,
+        userAnswer: null,
+        quizSubmitted: false,
+        resultCorrect: 0,
+        resultTotal: 0,
+        resultScore: 0,
+        showResultModal: false,
+
+        get filteredQuiz() {
+          if (this.quizFilter === 'all') return this.quizQuestions;
+          return this.quizQuestions.filter(q => q.chapter === this.quizFilter);
+        },
+        get currentQuestion() {
+          return this.filteredQuiz[this.quizIndex] || { question: '', options: [], answer: 0, type: 'choice', analysis: '', chapter: '' };
+        },
+
+        // ---- Essay ----
+        essayQuestions: [],  // { question, answer, chapter, mastered, open }
+        get essayMasteredCount() {
+          return this.essayQuestions.filter(q => q.mastered).length;
+        },
+
+        // ---- Reference ----
+        refData: [],  // { term, chapter, summary }
+        refFilter: 'all',
+        get filteredRef() {
+          if (this.refFilter === 'all') return this.refData;
+          return this.refData.filter(r => r.chapter === this.refFilter);
+        },
+
+        // ---- Lifecycle ----
+        init() {
+          // TODO: Load data and restore progress from localStorage
+        },
+
+        // ---- Flashcard Methods ----
+        nextFlashcard() {
+          if (this.flashcardIndex < this.flashcards.length - 1) {
+            this.flashcardIndex++;
+            this.flashcardFlipped = false;
+          }
+        },
+        prevFlashcard() {
+          if (this.flashcardIndex > 0) {
+            this.flashcardIndex--;
+            this.flashcardFlipped = false;
+          }
+        },
+        toggleMastered() {
+          this.currentFlashcard.mastered = !this.currentFlashcard.mastered;
+          this.saveProgress();
+        },
+
+        // ---- Quiz Methods ----
+        selectOption(idx) {
+          if (!this.quizSubmitted) this.userAnswer = idx;
+        },
+        submitAnswer() {
+          if (this.userAnswer === null || this.userAnswer === '') return;
+          this.quizSubmitted = true;
+          if (this.userAnswer === this.currentQuestion.answer) this.resultCorrect++;
+          this.resultTotal++;
+        },
+        nextQuestion() {
+          if (this.quizIndex < this.filteredQuiz.length - 1) {
+            this.quizIndex++;
+            this.userAnswer = null;
+            this.quizSubmitted = false;
+          } else {
+            // Show result modal
+            this.resultScore = Math.round(this.resultCorrect / this.resultTotal * 100);
+            this.showResultModal = true;
+          }
+        },
+        restartQuiz() {
+          this.quizIndex = 0;
+          this.userAnswer = null;
+          this.quizSubmitted = false;
+          this.resultCorrect = 0;
+          this.resultTotal = 0;
+        },
+
+        // ---- Persistence ----
+        saveProgress() {
+          // TODO: Save to localStorage
+        },
+        loadProgress() {
+          // TODO: Load from localStorage
+        },
+      };
+    }
+  </script>
+
+  <style>
+    /* x-cloak: hide Alpine-managed elements until init */
+    [x-cloak] { display: none !important; }
+  </style>
+</body>
+</html>

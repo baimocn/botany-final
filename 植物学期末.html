@@ -1455,12 +1455,19 @@ a:hover {
             <template x-for="(opt, index) in (currentQuestion?.options || [])" :key="index">
               <div class="option"
                    :class="{
-                     'selected': selectedOption === index && !optionSubmitted,
-                     'correct': optionSubmitted && index === currentQuestion?.correct,
-                     'wrong': optionSubmitted && selectedOption === index && index !== currentQuestion?.correct
+                     'selected': !optionSubmitted && (currentQuestion?.correctIndices ? selectedOptions.includes(index) : selectedOption === index),
+                     'correct': optionSubmitted && (currentQuestion?.correctIndices ? currentQuestion.correctIndices.includes(index) : index === currentQuestion?.correct),
+                     'wrong': optionSubmitted && currentQuestion?.correctIndices
+                       ? selectedOptions.includes(index) && !currentQuestion.correctIndices.includes(index)
+                       : selectedOption === index && index !== currentQuestion?.correct
                    }"
                    @click="selectOption(index)">
-                <div class="option-circle" x-text="String.fromCharCode(65 + index)"></div>
+                <template x-if="currentQuestion?.correctIndices">
+                  <div class="option-circle" style="font-size:14px" x-text="selectedOptions.includes(index) ? '☑' : '☐'"></div>
+                </template>
+                <template x-if="!currentQuestion?.correctIndices">
+                  <div class="option-circle" x-text="String.fromCharCode(65 + index)"></div>
+                </template>
                 <div x-text="opt"></div>
               </div>
             </template>
@@ -2761,6 +2768,7 @@ if (typeof window !== 'undefined') {
         questionsInSession: 10,
         optionSubmitted: false,
         selectedOption: -1,
+        selectedOptions: [],
         showExplanation: false,
         judgeAnswer: '',
         judgeSubmitted: false,
@@ -3085,49 +3093,1227 @@ if (typeof window !== 'undefined') {
         generateQuestion() {
           // Generate a random question based on type
           const types = ['选择题', '名词解释', '填空题', '判断改错', '简答题', '图解题'];
-          const type = this.practiceType === 'all' ? types[Math.floor(Math.random() * types.length)] : this.practiceType;
 
-          let question = null;
-
-          // Simple question bank (expand as needed)
           const questions = {
             '选择题': [
               {
-                question: '细胞壁由外到内的三层结构依次是？',
-                options: ['初生壁、次生壁、胞间层', '胞间层、初生壁、次生壁', '次生壁、胞间层、初生壁', '胞间层、次生壁、初生壁'],
+                question: '光合作用过程中有氧放出的时间是?',
+                options: ['无光反应时', '吸收水分时', '有光反应时', '吸收CO2时'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '松树等裸子植物叶肉细胞的特点是?',
+                options: ['有栅栏组织和海绵组织之分', '细胞壁内突成褶皱', '无光合作用能力', '位于下皮层之下'],
                 correct: 1,
-                explanation: '细胞壁由外到内依次为：胞间层（中层）→ 初生壁 → 次生壁。胞间层由果胶质组成，初生壁由纤维素、半纤维素和果胶组成，次生壁由纤维素和木质素组成。',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '在正常气候条件下，植物气孔一般?',
+                options: ['周期性开闭', '随时开闭', '保持关闭状态', '保持开张状态'],
+                correct: 0,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '每一节上着生一片叶，各叶开度为180度，称此叶序为?',
+                options: ['交互对生', '轮生', '互生', '对生'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '叶基二裂片向两侧外指，称?',
+                options: ['匙形', '耳形', '戟形', '箭形'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '叶是由茎尖生长锥周围的___结构发育而成?',
+                options: ['腋芽原基', '心皮原基', '叶原基', '萼片原基'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '叶脱落后在枝上留下的痕迹称为?',
+                options: ['束痕', '叶隙', '叶痕', '叶迹'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '禾本科植物叶片和叶鞘相接处的腹面有一膜质的结构，称为?',
+                options: ['叶枕', '叶环', '叶舌', '叶耳'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '韭菜等叶被割后，很快就会生长起来，这是因为叶基部进行?',
+                options: ['顶端生长', '边缘生长', '居间生长'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '气孔窝是___的结构特征之一',
+                options: ['水稻叶', '松针叶', '夹竹桃叶', '仙人掌叶'],
+                correct: 2,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '禾本科植物叶片于干旱时常会卷缩成筒，因为其上表皮分布有?',
+                options: ['保卫细胞', '硅细胞', '长细胞、短细胞', '泡状细胞'],
+                correct: 3,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '叶片较线形为宽，由下部至先端渐次狭尖，称为?',
+                options: ['针形', '卵形', '心形', '披针形'],
+                correct: 3,
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '水稻叶硬而粗糙和___有关，稻叶内卷和___有关?',
+                options: ['石细胞', '硅细胞', '厚角细胞', '保卫细胞', '次生生长', '泡状细胞'],
+                correct: -1,
+                correctIndices: [1, 5],
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '根据水稻、小麦、玉米、甘蔗等禾谷类植物叶片维管束鞘的结构特点，可将它们区分为__?',
+                options: ['C4植物', 'C5植物', 'C2植物', 'C3植物'],
+                correct: -1,
+                correctIndices: [0, 3],
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '榕树的枝条上一些下垂的根，称为?',
+                options: ['定根', '不定根', '气生根', '不定根、气生根'],
+                correct: 3,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '被子植物营养器官之间维管组织发生转位的过渡区位于',
+                options: ['茎枝之间', '枝叶之间', '茎叶之间', '根茎之间'],
+                correct: 3,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '月季、玫瑰的刺是?',
+                options: ['茎刺', '叶刺', '托叶刺', '皮刺'],
+                correct: 3,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '哪组全是叶的变态?',
+                options: ['洋葱鳞片叶、大蒜瓣、柑橘刺', '南瓜、葡萄、豌豆的卷须', '萼片、花瓣、花梗、花托', '雄蕊、雌蕊、总苞'],
+                correct: 3,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '葡萄与南瓜的卷须是___?',
+                options: ['托叶的变态', '根的变态', '叶的变态', '茎的变态'],
+                correct: 3,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '生姜是变态的?',
+                options: ['茎', '果', '根', '叶'],
+                correct: 0,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '甘薯的薯块是?',
+                options: ['块茎', '肉质根', '根状茎', '块根'],
+                correct: 3,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '大蒜的蒜瓣是?',
+                options: ['鳞片叶', '腋芽', '顶芽', '鳞茎盘'],
+                correct: 1,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '在根茎过渡区，当维管组织由根通入茎时，后生木质部的位置(相对原生木质部)_____?',
+                options: ['不变', '由内方移向外方', '有外方移向内方', '由侧面移向中央'],
+                correct: 1,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '豌豆卷须是?',
+                options: ['茎卷须', '枝卷须', '叶卷须', '托叶卷须'],
+                correct: 2,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '哪组都是茎的变态',
+                options: ['莲藕、姜、荸荠、芋头', '月季刺、柑橘刺、仙人掌刺', '菊芋、木薯、马铃薯', '南瓜、葡萄、豌豆的卷须'],
+                correct: 0,
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '洋葱的变态器官是?',
+                options: ['叶状茎', '鳞片叶', '鳞茎盘', '球茎'],
+                correct: -1,
+                correctIndices: [1, 2],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '马铃薯块茎上有许多凹陷，该位置会产生?',
+                options: ['定根', '不定根', '不定芽', '定芽'],
+                correct: -1,
+                correctIndices: [1, 3],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '哪种为同功器官?',
+                options: ['柑橘刺和仙人掌刺', '南瓜和豌豆的卷须', '竹鞭和姜', '马铃薯和甘薯薯块'],
+                correct: -1,
+                correctIndices: [0, 1, 3],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '哪组为同源器官?',
+                options: ['莲和荸荠的地下变态部位', '仙人掌和山楂的刺', '马铃薯与甘薯的薯块', '葡萄和南瓜的卷须'],
+                correct: -1,
+                correctIndices: [0, 3],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '具有变态根的植物?',
+                options: ['慈菇', '木薯', '姜', '蒜', '萝卜', '胡萝卜', '芋', '马铃薯'],
+                correct: -1,
+                correctIndices: [1, 4, 5],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '甘薯块根的增粗主要是由于____活动引起的?',
+                options: ['维管形成层', '原形成层', '木栓形成层', '副形成层'],
+                correct: -1,
+                correctIndices: [0, 3],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '下列变态根中，贮藏组织主要为次生木质部兼有部分三生结构的是____?',
+                options: ['胡萝卜', '甜菜', '甘薯', '萝卜'],
+                correct: -1,
+                correctIndices: [2, 3],
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '根中凯氏带存在于内皮层细胞的----?',
+                options: ['横向壁和切向壁', '切向壁和径向壁', '所有方向的细胞壁', '横向壁和径向壁'],
+                correct: 3,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '甘薯藤的节上，所产生的根属于?',
+                options: ['不定根', '定根', '侧根', '主根'],
+                correct: 0,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '根的木栓形成层一般不可能发生于?',
+                options: ['次生韧皮部', '次生木质部', '皮层', '中柱鞘'],
+                correct: 1,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '凯氏带是幼根内皮层上兼呈__的带状增厚?',
+                options: ['栓质化和角质化', '木质化和角质化', '木质化和栓质化', '木质化和矿质化'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '下列属于双子叶植物无胚乳种子的是?',
+                options: ['蝴蝶兰', '蓖麻', '水稻', '蚕豆'],
+                correct: 3,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '根维管形成层最先是发生在?',
+                options: ['中柱鞘细胞', '原生木质部旁边未分化的薄壁细胞', '初生韧皮部内侧的保持未分化的薄壁细胞'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '菌根中与根共生的是?',
+                options: ['真菌', '细菌', '放线菌', '固氮菌'],
+                correct: 0,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '下列关于根尖分区的说法不正确的是',
+                options: ['伸长区的部分细胞已经出现分化', '根冠的部分细胞含有平衡石', '与根的伸长有关的是分生区和伸长区', '分生区中原形成层位于原表皮和基本分生组织之间'],
+                correct: 3,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '根的吸收作用主要在?',
+                options: ['伸长区', '分生区', '根毛区', '根冠'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '下列哪一种化学成分出现在根表皮细胞的初生壁组成中?',
+                options: ['木栓质', '胞粉素', '纤维素', '木质素'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '双子叶植物根的发育中，与中柱鞘无关的是?',
+                options: ['不定根的发生', '维管形成层的形成', '木栓形成层起源', '侧根原基的起始'],
+                correct: 0,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '双子叶植物根初生结构的中央部位是 ?',
+                options: ['后生韧皮部或', '后生木质部或髓', '髓', '后生木质部'],
+                correct: 1,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '根的木栓形成层最初由----细胞恢复分裂而形成?',
+                options: ['表皮', '初生韧皮部', '中柱鞘', '皮层'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '双子叶植物根进行次生生长形成次生结构后，下列哪一个结构几乎不会受到破坏?',
+                options: ['内皮层', '初生韧皮部', '中柱鞘', '初生木质部'],
+                correct: 3,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '扦插、压条是利用枝条、叶、地下茎等能产生__的特性 ?',
+                options: ['不定根', '侧根', '主根', '定根'],
+                correct: 0,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '维管形成层除了进行切向分裂增加细胞层数外，还通过径向分裂?',
+                options: ['产生次生韧皮部', '产生维管射线', '使周径扩大', '产生次生木质部'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '成熟区根毛细胞的主要作用?',
+                options: ['保护', '分泌', '吸收', '通气'],
+                correct: 2,
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '漆树中的漆是从茎韧皮部的____产生的?',
+                options: ['溶生型分泌腔', '裂生型分泌腔', '裂生型分泌道', '溶生型分泌道'],
+                correct: 2,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '水稻等禾本科作物拔节、抽穗时，茎迅速长高，以及茎干倒伏后能恢复直立，是靠____活动?',
+                options: ['居间分生组织', '次生分生组织', '侧生分生组织', '顶端分生组织'],
+                correct: 0,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '具有纹孔道的细胞?',
+                options: ['厚角组织细胞', '传递细胞', '韧皮纤维', '石细胞'],
+                correct: 3,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '韭菜割了以后又能继续生长，是由于哪种组织的活动?',
+                options: ['侧生分生组织', '顶端分生组织', '居间分生组织', '次生分生组织'],
+                correct: 2,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '维管束类型属于有限维管束的是?',
+                options: ['裸子植物茎', '双子叶植物茎', '蕨类植物的茎', '单子叶植物茎'],
+                correct: 3,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '典型的次生分生组织是指 ?',
+                options: ['原形成层', '木栓形成层', '基本分生组织', '维管形成层'],
+                correct: 1,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '梨、桃、椴树等植物茎的维管束属于?',
+                options: ['无限外韧维管束', '无限双韧维管束', '有限外韧维管束', '周韧维管束'],
+                correct: 0,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '植物的生活细胞的联络结构一般是?',
+                options: ['联络索', '纹孔', '胞间连丝', '穿孔'],
+                correct: 2,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '植物体内，可称为营养组织或基本组织的是?',
+                options: ['机械组织', '薄壁组织', '保护组织', '分泌结构'],
+                correct: 1,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '厚角组织和厚壁组织的区别主要是厚壁组织是?',
+                options: ['活细胞，壁均匀地初生加厚', '死细胞，壁均匀地次生加厚', '死细胞，壁均匀地初生加厚', '活细胞，壁均匀地次生加厚'],
+                correct: 1,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '水生植物__组织发达，所以适应水生环境?',
+                options: ['通气', '同化', '保护', '贮藏'],
+                correct: 0,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '原表皮、基本分生组织与原形成层属于?',
+                options: ['初生分生组织', '居间分生组织', '原分生组织', '伸长区'],
+                correct: 0,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '栅栏组织属于?',
+                options: ['分泌结构', '机械组织', '保护结构', '营养组织'],
+                correct: 3,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '厚角组织和厚壁组织的区别主要是厚角组织是?',
+                options: ['活细胞，壁在角隅处初生加厚', '死细胞，壁在角隅处次生加厚', '死细胞，壁在角隅处初生加厚', '活细胞，壁在角隅处次生加厚'],
+                correct: 0,
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '成熟时保留有生活原生质体的组织或细胞类型有 ?',
+                options: ['厚角组织', '厚壁组织', '筛管分子', '木栓层', '表皮细胞', '导管分子'],
+                correct: -1,
+                correctIndices: [0, 2, 4],
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '被子植物的木质部由下列哪些细胞组成 ?',
+                options: ['木纤维', '导管分子', '表皮毛', '保卫细胞', '筛胞', '木栓层', '管胞', '木薄壁细胞'],
+                correct: -1,
+                correctIndices: [0, 1, 6, 7],
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '淀粉遇到何种试剂呈蓝色?',
+                options: ['间苯三酚', '乳酸酚', '碘液', '苏丹III液'],
+                correct: 2,
+                explanation: '',
                 chapter: '第一章'
               },
               {
-                question: '双受精过程中，两个精子分别与什么结合？',
-                options: ['卵细胞和助细胞', '卵细胞和极核', '极核和反足细胞', '助细胞和卵细胞'],
-                correct: 1,
-                explanation: '双受精：一个精子与卵细胞结合形成受精卵(2n)，另一个精子与中央细胞的两个极核结合形成初生胚乳核(3n)。',
-                chapter: '第九章'
+                question: '细胞停止生长后所产生的细胞壁是?',
+                options: ['胞间层', '胼胝质壁', '次生壁', '初生壁'],
+                correct: 2,
+                explanation: '',
+                chapter: '第一章'
               },
               {
-                question: '根的初生木质部发育方式是？',
-                options: ['内始式', '外始式', '侧向式', '放射式'],
+                question: '细胞分裂中纺锤丝由什么组成?',
+                options: ['微纤丝', '微管', '中间纤维', '微丝'],
                 correct: 1,
-                explanation: '根的初生木质部为外始式发育，即原生木质部在外，后生木质部在内，由外向内逐渐分化成熟。',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '细胞分裂间期的主要意义在于?',
+                options: ['细胞得以休息', 'DNA复制', '细胞长大', '染色体形成'],
+                correct: 1,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '观察细胞有丝分裂最好取材于?',
+                options: ['茎尖', '根尖', '叶尖', '节间'],
+                correct: 1,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '胞间层的物质主要是 ?',
+                options: ['淀粉', '果胶质', '纤维素', '蛋白质'],
+                correct: 1,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '下列哪一种化学成分出现在根表皮细胞初生壁组成中?',
+                options: ['木质素', '木栓质', '纤维素', '孢粉素'],
+                correct: 2,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '植物细胞初生壁主要由哪一类物质组成?',
+                options: ['纤维素、半纤维素和果胶质', '纤维素、木质素和果胶质', '半纤维素、木质素和果胶质', '角质、纤维素和果胶质'],
+                correct: 0,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '细胞的代谢产物主要贮藏在哪种结构中?',
+                options: ['液泡', '核仁', '质体', '内质网'],
+                correct: 0,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '花生种子中通常含有下列哪类细胞器，以便把脂肪转化为糖类?',
+                options: ['溶酶体', '高尔基体', '内质网', '乙醛酸循环体'],
+                correct: 3,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: 'DNA的加倍染色体的复制都是在细胞分裂的___?',
+                options: ['间期', '中期', '前期', '后期和末期'],
+                correct: 0,
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '细胞形状和大小取决于 ?',
+                options: ['对外界环境的适应', '细胞的遗传性', '所担负的生理功能', '植物体的形状和大小'],
+                correct: -1,
+                correctIndices: [0, 1, 2],
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '具有单层膜的细胞器 ?',
+                options: ['核蛋白体', '溶酶体', '高尔基体', '叶绿体'],
+                correct: -1,
+                correctIndices: [1, 2],
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '雌配子体是指?',
+                options: ['二核胚囊', '四核胚囊', '七细胞八核胚囊', '单核胚囊'],
+                correct: 2,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '成熟胚囊中个数最多的细胞是?',
+                options: ['助细胞', '中央细胞', '卵细胞', '反足细胞'],
+                correct: 3,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '与花药开裂有关的结构?',
+                options: ['表皮', '中层', '绒毡层', '纤维层'],
+                correct: 3,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '一朵花中有多个雌蕊，每个雌蕊由一个心皮组成，称?',
+                options: ['复雌蕊', '离生心皮雌蕊', '合生心皮雌蕊', '单雌蕊'],
+                correct: 1,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '子房基部着生在花托上，花的其他部分都低于子房着生，这种花叫?',
+                options: ['上位子房周位花', '基底胎座周位花', '上位子房下位花', '特立中央胎座下位花'],
+                correct: 2,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '孢子母细胞进行减数分裂的结果是?',
+                options: ['细胞数目减半', '细胞核数目减半', '细胞染色体数目减半', '细胞器数目减半'],
+                correct: 2,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '具有___的子房为多室子房?',
+                options: ['侧膜胎座', '中轴胎座', '边缘胎座', '特立中央胎座'],
+                correct: 1,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '单核花粉粒细胞分裂后形成营养细胞和生殖细胞，两个子细胞的壁主要是?',
+                options: ['纤维素', '半纤维素', '胼胝质', '果胶质'],
+                correct: 2,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '水稻、小麦花粉粒即将成熟时，形成精细胞的一次细胞分裂属于?',
+                options: ['有丝分裂', '细胞的自由形成', '减数分裂', '无丝分裂'],
+                correct: 0,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '染色体倍数的减半应在大、小孢子发育过程中的?',
+                options: ['八分体期', '四分体期', '二分体之前', '二分体期'],
+                correct: 1,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '二细胞(二核)时期的花粉粒中含有?',
+                options: ['两个精子', '一个营养细胞和一个生殖细胞', '两个生殖细胞', '一个营养细胞和一个精子'],
+                correct: 1,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '在花芽分化过程中，除花托外，花芽各部分的分化顺序通常是?',
+                options: ['无序', '由内向外', '由外向内', '由中间向内外'],
+                correct: 2,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '胚囊中的卵器是?',
+                options: ['1个卵细胞和2个助细胞', '卵细胞', '1个卵细胞和2个极核', '1个卵细胞和3个反足细胞'],
+                correct: 0,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '豆科植物的胎座是?',
+                options: ['边缘胎座', '特立中央胎座', '侧膜胎座', '中轴胎座'],
+                correct: 0,
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '具有单室子房的胎座?',
+                options: ['基生胎座', '中轴胎座', '顶生胎座', '边缘胎座'],
+                correct: -1,
+                correctIndices: [0, 2, 3],
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '花药完整的壁包括下列哪几个部分?',
+                options: ['中层', '纤维层', '糊粉层', '形成层', '表皮', '内皮层', '周皮', '绒毡层'],
+                correct: -1,
+                correctIndices: [0, 1, 4, 7],
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '使器官加厚的方式?',
+                options: ['平周分裂', '垂周分裂', '横向分裂', '径向分裂'],
+                correct: 0,
+                explanation: '',
                 chapter: '第四章'
               },
               {
-                question: '凯氏带位于根的哪个部位？',
-                options: ['皮层', '内皮层', '中柱鞘', '表皮'],
-                correct: 1,
-                explanation: '凯氏带位于根的内皮层细胞的径向壁和横向壁上，由木质素和木栓质组成，具有不透水性。',
+                question: '下列双子叶植物茎的次生结构中，占比例最大的部分通常是?',
+                options: ['维管射线', '周皮', '次生韧皮部', '次生木质部'],
+                correct: 3,
+                explanation: '',
                 chapter: '第四章'
               },
               {
-                question: '双子叶植物茎的初生维管束排列方式是？',
-                options: ['散生', '环状', '辐射状', '并列'],
+                question: '根据原套-原体学说，组成原套的细胞通常是?',
+                options: ['只进行切向分裂', '既进行垂周分裂有进行切向分裂', '只进行横向分裂', '只进行垂周分裂'],
+                correct: 3,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '进行压条时，必须先把枝条埋在土中的部分剥去半圈树皮，目的是促进在被伤害的树皮处?',
+                options: ['形成层接触土壤，有利于吸收养分', '减少枝条对养分的消耗', '积蓄养料，促进其长不定芽', '积蓄养料，促进其长不定根'],
+                correct: 3,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '植物的一个年轮包括?',
+                options: ['环孔材和散孔材', '早材和晚材', '心材和边材', '根硬材和软材'],
                 correct: 1,
-                explanation: '双子叶植物茎的初生维管束排列成环状，这是与单子叶植物（维管束散生）的重要区别。',
-                chapter: '第五章'
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '木本植物茎增粗时，细胞数目最明显增加的部分是?',
+                options: ['韧皮部', '周皮', '维管形成层', '木质部'],
+                correct: 3,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '双子叶植物茎中的哪一结构是由次生分生组织而来的?',
+                options: ['维管射线', '髓', '维管柱', '皮层'],
+                correct: 0,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '禾本科植物茎每一个维管束的外周为___所包围，形成鞘状的结构，称为维管束鞘?',
+                options: ['营养组织', '厚角组织', '基本组织', '厚壁组织'],
+                correct: 3,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '根和茎的交界处，维管组织的排列必须从一种形式逐步转变为另一种形式，发生转变的部位一般是在___的一定部位?',
+                options: ['上胚轴', '胚芽', '下胚轴', '胚根'],
+                correct: 2,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '高产优质的麻类纤维，应当具有___(A 合轴分枝  B 单轴分枝   C二叉分枝)和韧皮部内的___韧皮纤维(',
+                options: ['次生', '初生', '三生)'],
+                correct: 0,
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '单子叶植物茎特有的特征?',
+                options: ['老茎表面有周皮', '表皮下具厚角组织', '无形成层', '具外韧维管束', '有髓射线', '维管束散生'],
+                correct: -1,
+                correctIndices: [2, 5],
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '双子叶植物幼茎的维管柱由髓、髓射线、维管束三个部分组成，与根相比其不同点是?',
+                options: ['外韧维管束', '髓较发达', '初生木质部内始式发育', '中柱鞘不明显或无', '初生韧皮部外始式发育', '有明显的中柱鞘'],
+                correct: -1,
+                correctIndices: [0, 1, 2, 3],
+                explanation: '',
+                chapter: '第四章'
               }
             ],
+            '判断改错': [
+              {
+                question: '叶片的角质膜在电镜下可分为两个层次，即位于外面的角质层和位于里面的角化层，具有不易透水的特点。',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '异面叶的上表皮细胞含叶绿体较多，所以叶子腹面的颜色较深',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '旱生植物的叶都具有复表皮和贮水组织',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '气孔器保卫细胞两侧的细胞壁厚壁不均匀，靠近孔口处的壁较厚而相对一侧的壁较薄，这种结构特点是与气孔的开放与关闭相适应的',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '双子叶植物叶脉维管束没有束中形成层，因而叶片没有次生结构',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '禾本科植物的叶片缺水时会往上卷曲，主要是由于其叶的上表皮含有长细胞和短细胞的原因',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '叶子脱落后留在茎上的痕迹称为叶痕。',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '观察气孔的表面观，可用叶片作横切面',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '异面叶的气孔主要分布在下表皮，等面叶则上、下表皮气孔分布差不多。',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '常绿树木的叶片永不脱落，常年保持绿色',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '植物叶的表皮细胞一般不含叶绿体',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第六章'
+              },
+              {
+                question: '植物体中，根茎的维管组织在次生结构中是连续的，在初生结构中却是不连续的',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '甘薯、胡萝卜、萝卜的肉质直根均由主根和下胚轴发育而成',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '柑橘、山楂、皂荚、月季、玫瑰的刺均属于茎刺',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '荸荠、马铃薯、甘薯、芋头的食用部分都是地下茎的变态',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '胡萝卜和萝卜都是肉质直根，两者不同的是胡萝卜的次生木质部发达，萝卜的次生韧皮部发达',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '土豆是马铃薯所形成的地下果实',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '甘薯块根的增粗是由于维管形成层和木栓形成层共同活动的结果',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第七章'
+              },
+              {
+                question: '根中初生木质部位于次生木质部的内方',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '水稻和小麦根的横切面可分为表皮、基本组织、维管束',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '双子叶植物的凯氏带是径向壁和横向壁的木化栓化的全面加厚',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '根中初生韧皮部位于次生韧皮部的外方',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '初生木质部由后生木质部与原生木质部组成',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '伴胞属于传递细胞的一种',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '通过根尖的伸长区做横切片，可以观察到根的初生结构',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '根毛起源于皮层，侧根起源于中柱鞘',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第五章'
+              },
+              {
+                question: '典型的次生分生组织直接起源于初生分生组织',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '次生分生组织的所有细胞都是由成熟细胞脱分化而来的',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '束中形成层和木栓形成层是典型的次生分生组织',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '柑橘叶及果皮中常见到的黄色透明小点的油囊分泌腔，是由于细胞间的胞间层溶解，细胞相互分开而形成的',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '双子叶植物根、茎的增粗主要是木栓形成层和维管形成层分裂活动的结果',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '成熟组织是由次生分生组织分化而来的',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '木栓层细胞、纤维细胞、石细胞、厚角细胞、筛管分子、管胞、导管分子等都是死细胞',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '老的筛管失去输导能力，主要是因为筛板上形成胼胝体的缘故',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '按起源来讲，主根和茎顶端的初生分生组织直接起源于种子内的胚',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第二章'
+              },
+              {
+                question: '细胞质是细胞中的生活物质',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '细胞核始终位于细胞的中央',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '叶绿体是进行光合作用的质体，只存在于植物的叶肉细胞中',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '花和果实的颜色是由于有色体的存在',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '糊粉粒是植物细胞中最普遍的贮藏物质',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '乙醛酸循环体存在于高等植物叶的光合细胞内，它们常和叶绿体、线粒体在一起，执行光呼吸的功能',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '有丝分裂中的纺锤丝是由微管参与构成的',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '半复粒淀粉粒是具有2个以上的脐点和各自的轮纹的淀粉粒，外面还有共同的轮纹包围着',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '夏天高温强光直射会导致植物的程序性死亡',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第一章'
+              },
+              {
+                question: '花粉粒萌发时，花粉管是花粉粒外壁突出逐渐形成的',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '花粉母细胞经过减数分裂后产生4个大孢子',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '一般来说，风媒花大而美丽，虫媒花小而不显著',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '一个花粉管内2个精子同时进入胚囊称为多精子现象',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '花药中层发生功能失常时，常被认为是雄性不育的主要原因之一',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '水稻的花粉母细胞中有12对染色体，经过减数分裂后，单核花粉粒中只有6对染色体',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '裸子植物的特征之一是具有双受精作用',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '减数分裂时，染色体数目的减半是在第二次分裂',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '雄配子体不包含后期所产生的花粉管',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第八章'
+              },
+              {
+                question: '在生长期，茎尖伸长区的长度一般比根的伸长区长',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '维管射线属于次生结构，它主要存在于次生木质部和次生韧皮部',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '维管射线包括韧皮射线和木射线，也包括髓射线',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '茎的原形成层分化为维管束',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '叶芽将来发展为叶、花芽发展为花或花序',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '被子植物一般都有维管形成层及次生生长',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '多年生木本植物中，心材具有输导水分和贮藏物质的作用',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '多年生木本双子叶植物中，心材具有输导水分和贮藏食物的作用',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '广义的树皮是指植物体历年来所形成的周皮及其外方一些已死亡的组织的总称',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '茎饿初生结构和次生结构的观察，一般都是从成熟区节间的位置所做的横切面',
+                correct: true,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '幼茎表皮细胞中有叶绿体，所以呈绿色，这在幼根中是不存在的',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              },
+              {
+                question: '侧枝是由侧生分生组织发生',
+                correct: false,
+                correction: '',
+                explanation: '',
+                chapter: '第四章'
+              }
+            ]
+,
             '名词解释': [
               {
                 question: '请解释"胞间连丝"的概念。',
@@ -3161,22 +4347,6 @@ if (typeof window !== 'undefined') {
                 chapter: '第九章'
               }
             ],
-            '判断改错': [
-              {
-                question: '双子叶植物茎的初生木质部发育方式为外始式。（判断并改错）',
-                correct: false,
-                correction: '双子叶植物茎的初生木质部发育方式为内始式。根的初生木质部才是外始式。',
-                explanation: '茎的初生木质部为内始式发育（原生木质部在内，后生木质部在外），根的初生木质部为外始式发育。',
-                chapter: '第五章'
-              },
-              {
-                question: '凯氏带位于根的皮层细胞中，具有选择透性。（判断并改错）',
-                correct: false,
-                correction: '凯氏带位于根的内皮层细胞中，不是皮层。且凯氏带是由木质素和木栓质组成，不具有选择透性，而是完全不透水。',
-                explanation: '凯氏带位于内皮层（皮层最内层），由木质素和木栓质组成，具有不透水性，而非选择透性。',
-                chapter: '第四章'
-              }
-            ],
             '简答题': [
               {
                 question: '什么是细胞的生长、分化、脱分化及再分化？',
@@ -3198,7 +4368,13 @@ if (typeof window !== 'undefined') {
             ]
           };
 
-          const questionBank = questions[type] || questions['选择题'];
+          // Filter types that have questions
+          const availableTypes = types.filter(t => (questions[t] || []).length > 0);
+          const type = this.practiceType === 'all'
+            ? availableTypes[Math.floor(Math.random() * availableTypes.length)]
+            : (questions[this.practiceType] || []).length > 0 ? this.practiceType : availableTypes[0];
+
+          const questionBank = questions[type] || questions[availableTypes[0]];
           question = questionBank[Math.floor(Math.random() * questionBank.length)];
           question.type = type;
 
@@ -3206,6 +4382,7 @@ if (typeof window !== 'undefined') {
           this.questionNumber++;
           this.optionSubmitted = false;
           this.selectedOption = -1;
+          this.selectedOptions = [];
           this.showExplanation = false;
           this.judgeAnswer = '';
           this.judgeSubmitted = false;
@@ -3217,7 +4394,19 @@ if (typeof window !== 'undefined') {
 
         selectOption(index) {
           if (!this.optionSubmitted) {
-            this.selectedOption = index;
+            const q = this.currentQuestion;
+            if (q && q.correctIndices) {
+              // Multi-answer: toggle
+              const idx = this.selectedOptions.indexOf(index);
+              if (idx >= 0) {
+                this.selectedOptions.splice(idx, 1);
+              } else {
+                this.selectedOptions.push(index);
+              }
+            } else {
+              // Single-answer: radio style
+              this.selectedOption = index;
+            }
             if (typeof ExperienceEnhancer !== 'undefined') {
               ExperienceEnhancer.audio.play('click');
             }
@@ -3232,7 +4421,14 @@ if (typeof window !== 'undefined') {
 
           if (q.type === '选择题') {
             this.optionSubmitted = true;
-            isCorrect = this.selectedOption === q.correct;
+            if (q.correctIndices) {
+              // Multi-answer: compare sorted arrays
+              const userSorted = [...this.selectedOptions].sort();
+              const correctSorted = [...q.correctIndices].sort();
+              isCorrect = userSorted.length === correctSorted.length && userSorted.every((v, i) => v === correctSorted[i]);
+            } else {
+              isCorrect = this.selectedOption === q.correct;
+            }
           } else if (q.type === '判断改错') {
             this.judgeSubmitted = true;
             isCorrect = this.judgeAnswer === (q.correct ? '正确' : '错误');
@@ -3254,8 +4450,8 @@ if (typeof window !== 'undefined') {
             this.mistakes.push({
               type: q.type,
               question: q.question,
-              userAnswer: q.type === '选择题' ? q.options[this.selectedOption] : (this.shortAnswer || this.nounAnswer || this.judgeAnswer),
-              correctAnswer: q.type === '选择题' ? q.options[q.correct] : q.explanation.substring(0, 100) + '...'
+              userAnswer: q.type === '选择题' ? (q.correctIndices ? this.selectedOptions.map(i => q.options[i]).join(', ') : q.options[this.selectedOption]) : (this.shortAnswer || this.nounAnswer || this.judgeAnswer),
+              correctAnswer: q.type === '选择题' ? (q.correctIndices ? q.correctIndices.map(i => q.options[i]).join(', ') : q.options[q.correct]) : q.explanation.substring(0, 100) + '...'
             });
           }
 

@@ -1,0 +1,43 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - img [ref=e6]
+        - heading "植物学期末速通系统" [level=1] [ref=e9]
+      - generic [ref=e10]:
+        - generic [ref=e11] [cursor=pointer]: 📊 总览
+        - generic [ref=e12] [cursor=pointer]: 📋 考情
+        - generic [ref=e13] [cursor=pointer]: 🎯 刷题
+        - generic [ref=e14] [cursor=pointer]: 💎 薄弱
+        - generic [ref=e15] [cursor=pointer]: ⚡ 速记
+  - generic [ref=e44]:
+    - generic [ref=e45]:
+      - button "全部" [ref=e46] [cursor=pointer]
+      - button "选择题（20分）" [ref=e47] [cursor=pointer]
+      - button "名词解释（10分）" [ref=e48] [cursor=pointer]
+      - button "填空题（10分）" [ref=e49] [cursor=pointer]
+      - button "判断改错（10分）" [active] [ref=e50] [cursor=pointer]
+      - button "简答题（30分）" [ref=e51] [cursor=pointer]
+      - button "图解题（10分）" [ref=e52] [cursor=pointer]
+    - generic [ref=e61]:
+      - generic [ref=e62]: 📝
+      - generic [ref=e63]:
+        - text: 第
+        - strong [ref=e64]: "3"
+        - text: 题 | 共
+        - strong [ref=e65]: "10"
+        - text: 题
+    - generic [ref=e67]:
+      - generic [ref=e68]:
+        - generic [ref=e69]: 判断改错
+        - generic [ref=e70]: 第六章
+      - generic [ref=e71]: 观察气孔的表面观，可用叶片作横切面
+      - generic [ref=e90]:
+        - generic [ref=e91] [cursor=pointer]:
+          - generic [ref=e92]: ✓
+          - generic [ref=e93]: 正确
+        - generic [ref=e94] [cursor=pointer]:
+          - generic [ref=e95]: ✗
+          - generic [ref=e96]: 错误
+      - button "提交答案" [ref=e75] [cursor=pointer]
+  - button "🎯 开始刷题" [ref=e60] [cursor=pointer]

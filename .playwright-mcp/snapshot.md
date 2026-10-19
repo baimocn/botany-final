@@ -1,0 +1,36 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - img [ref=e6]
+        - heading "植物学期末速通系统" [level=1] [ref=e9]
+      - generic [ref=e10]:
+        - generic [ref=e11] [cursor=pointer]: 📊 总览
+        - generic [ref=e12] [cursor=pointer]: 📋 考情
+        - generic [ref=e13] [cursor=pointer]: 🎯 刷题
+        - generic [ref=e14] [cursor=pointer]: 💎 薄弱
+        - generic [ref=e15] [cursor=pointer]: ⚡ 速记
+  - generic [ref=e17]:
+    - generic [ref=e18]:
+      - heading "💡 冲刺建议" [level=4] [ref=e19]
+      - paragraph [ref=e20]:
+        - text: 根据你的答题数据，建议优先突破薄弱题型。当前最需要加强的是：
+        - strong [ref=e21]: 开始做题获取诊断
+    - generic [ref=e22]:
+      - generic [ref=e23]:
+        - heading "📝 已练习题数" [level=3] [ref=e24]
+        - generic [ref=e25]: "0"
+        - generic [ref=e26]: 目标：300题
+      - generic [ref=e27]:
+        - heading "✅ 正确率" [level=3] [ref=e28]
+        - generic [ref=e29]: 0%
+        - generic [ref=e30]: 目标：80%以上
+      - generic [ref=e31]:
+        - heading "❌ 待攻克题数" [level=3] [ref=e32]
+        - generic [ref=e33]: "0"
+        - generic [ref=e34]: 重点突破
+      - generic [ref=e35]:
+        - heading "⏱️ 学习时长" [level=3] [ref=e36]
+        - generic [ref=e37]: 0分
+        - generic [ref=e38]: 今日目标：120分钟
+    - heading "📊 题型掌握度" [level=2] [ref=e41]

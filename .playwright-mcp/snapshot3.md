@@ -1,0 +1,49 @@
+- generic [ref=e2]:
+  - navigation [ref=e3]:
+    - generic [ref=e4]:
+      - generic [ref=e5]:
+        - img [ref=e6]
+        - heading "植物学期末速通系统" [level=1] [ref=e9]
+      - generic [ref=e10]:
+        - generic [ref=e11] [cursor=pointer]: 📊 总览
+        - generic [ref=e12] [cursor=pointer]: 📋 考情
+        - generic [ref=e13] [cursor=pointer]: 🎯 刷题
+        - generic [ref=e14] [cursor=pointer]: 💎 薄弱
+        - generic [ref=e15] [cursor=pointer]: ⚡ 速记
+  - generic [ref=e44]:
+    - generic [ref=e45]:
+      - button "全部" [ref=e46] [cursor=pointer]
+      - button "选择题（20分）" [active] [ref=e47] [cursor=pointer]
+      - button "名词解释（10分）" [ref=e48] [cursor=pointer]
+      - button "填空题（10分）" [ref=e49] [cursor=pointer]
+      - button "判断改错（10分）" [ref=e50] [cursor=pointer]
+      - button "简答题（30分）" [ref=e51] [cursor=pointer]
+      - button "图解题（10分）" [ref=e52] [cursor=pointer]
+    - generic [ref=e61]:
+      - generic [ref=e62]: 📝
+      - generic [ref=e63]:
+        - text: 第
+        - strong [ref=e64]: "2"
+        - text: 题 | 共
+        - strong [ref=e65]: "10"
+        - text: 题
+    - generic [ref=e67]:
+      - generic [ref=e68]:
+        - generic [ref=e69]: 选择题
+        - generic [ref=e70]: 第七章
+      - generic [ref=e71]: 马铃薯块茎上有许多凹陷，该位置会产生?
+      - generic [ref=e76]:
+        - generic [ref=e77] [cursor=pointer]:
+          - generic [ref=e78]: ☐
+          - generic [ref=e79]: 定根
+        - generic [ref=e80] [cursor=pointer]:
+          - generic [ref=e81]: ☐
+          - generic [ref=e82]: 不定根
+        - generic [ref=e83] [cursor=pointer]:
+          - generic [ref=e84]: ☐
+          - generic [ref=e85]: 不定芽
+        - generic [ref=e86] [cursor=pointer]:
+          - generic [ref=e87]: ☐
+          - generic [ref=e88]: 定芽
+      - button "提交答案" [ref=e75] [cursor=pointer]
+  - button "🎯 开始刷题" [ref=e60] [cursor=pointer]
