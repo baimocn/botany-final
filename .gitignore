@@ -65,3 +65,6 @@ desktop.ini
 .idea/
 .vscode/
 *.swp
+
+# --- tool artifacts ---
+.playwright-mcp/
